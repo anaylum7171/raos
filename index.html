@@ -1295,7 +1295,7 @@ const PRN0=[{id:1,n:'Printer Kasir',t:'nota',w:58,f:12,c:1,d:''}];
 const prnList=()=>adm&&PP?PP.l:(Array.isArray(CFG.printer)&&CFG.printer.length?CFG.printer:PRN0);
 const tpMs=(t,k)=>{const pr={l:'mgx',r:'mgx',t:'mgy',b:'mgy'}[k],v=t['mg'+k]!=null&&t['mg'+k]!==''?t['mg'+k]:(t[pr]!=null&&t[pr]!==''?t[pr]:t.mg);return +v||0},
 tpMe=(t,k)=>{const pr={l:'mgx',r:'mgx',t:'mgy',b:'mgy'}[k],v=t['mg'+k]!=null&&t['mg'+k]!==''?t['mg'+k]:(t[pr]!=null&&t[pr]!==''?t[pr]:null);return v==null?null:(+v||0)},
-tpPad=t=>tpMs(t,'t')+'mm '+tpMs(t,'r')+'mm '+tpMs(t,'b')+'mm '+tpMs(t,'l')+'mm';
+tpPad=(t,u)=>tpMs(t,'t')+'mm '+Math.max(tpMs(t,'r'),u||0)+'mm '+tpMs(t,'b')+'mm '+Math.max(tpMs(t,'l'),u||0)+'mm';
 const prnPick=(j,tj)=>{if(/^__t\d+$/.test(j||''))return prnFor(j);let t={};try{t=tpl(tj||(j==='dapur'||j==='bar'?'order':'nota'))}catch(e){}const id=j==='bar'?t.prnB:j==='dapur'?t.prnD:t.prn,f=id!=null&&id!==''?prnList().find(x=>x.id==id):null;return f||prnFor(j)};
 const prnFor=j=>{const L=prnList();if(/^__t\d+$/.test(j||''))return L[+j.slice(3)]||L[0];const mp=(adm&&PP?PP.m:CFG.prnMap)||{};return L.find(x=>x.t===j)||L.find(x=>x.id==mp[j])||L.find(x=>x.t==='nota')||L[0]};
 const tipeObj=t=>tipeList().find(x=>x.n===t);
@@ -1987,8 +1987,8 @@ const TPOFF={resep:1,resepx:1};
 function tpl(job){job=job||'nota';const src=(tpEd()&&TP[job])||(CFG.tp||{})[job]||{},e={};(ELM[job]||[]).forEach(x=>e[x[0]]=TPOFF[x[0]]?0:1);
  return {...TPL0,...(CFG.tpl||{}),...src,e:{...e,...(src.e||{})}}}
 const tpw=job=>{TP=TP||{};return TP[job]||(TP[job]=JSON.parse(JSON.stringify(tpl(job))))};
-function tplCss(sel,pr,job){const t=tpl(job),ff=ESF[t.font]||'monospace',bd=t.sep=='solid'?'1px solid #000':t.sep=='none'?'0':'1px dashed #000';
- return `${sel}{font-family:${ff}!important;line-height:${t.lh}!important;${t.bold?'font-weight:700;':''}}${sel} hr{border:0!important;border-top:${bd}!important;margin:${t.sep=='none'?'5px':'.5em'} 0}${pr?`${sel}{padding:${tpPad(t)}!important}${sel}::after{content:'';display:block;height:${t.feed*1.4}em}`:''}`}
+function tplCss(sel,pr,job,u){const t=tpl(job),ff=ESF[t.font]||'monospace',bd=t.sep=='solid'?'1px solid #000':t.sep=='none'?'0':'1px dashed #000';
+ return `${sel}{font-family:${ff}!important;line-height:${t.lh}!important;${t.bold?'font-weight:700;':''}}${sel} hr{border:0!important;border-top:${bd}!important;margin:${t.sep=='none'?'5px':'.5em'} 0}${pr?`${sel}{padding:${tpPad(t,u)}!important}${sel}::after{content:'';display:block;height:${t.feed*1.4}em}`:''}`}
 function tplApply(job){let st=document.getElementById('tplp');if(!st){st=document.createElement('style');st.id='tplp';document.head.appendChild(st)}st.textContent=tplCss('.prev',0,job)}
 const tpAl=t=>t.al=='left'?'left':t.al=='right'?'right':'center';
 const FONTS=[['mono','Monospace (struk)','monospace'],['courier','Courier New','\'Courier New\',Courier,monospace'],['consolas','Consolas','Consolas,\'Lucida Console\',monospace'],['lucida','Lucida Console','\'Lucida Console\',Monaco,monospace'],['dejavumono','DejaVu Sans Mono','\'DejaVu Sans Mono\',Menlo,monospace'],['sans','Arial','Arial,Helvetica,sans-serif'],['helvetica','Helvetica','Helvetica,Arial,sans-serif'],['narrow','Arial Narrow (hemat ruang)','\'Arial Narrow\',Arial,sans-serif'],['verdana','Verdana (lebar, jelas)','Verdana,Geneva,sans-serif'],['tahoma','Tahoma','Tahoma,Geneva,sans-serif'],['trebuchet','Trebuchet MS','\'Trebuchet MS\',Helvetica,sans-serif'],['calibri','Calibri','Calibri,Candara,Arial,sans-serif'],['segoe','Segoe UI','\'Segoe UI\',Roboto,Arial,sans-serif'],['roboto','Roboto','Roboto,\'Helvetica Neue\',Arial,sans-serif'],['opensans','Open Sans','\'Open Sans\',\'Segoe UI\',Arial,sans-serif'],['gill','Gill Sans','\'Gill Sans\',\'Gill Sans MT\',Calibri,sans-serif'],['century','Century Gothic','\'Century Gothic\',AppleGothic,sans-serif'],['franklin','Franklin Gothic','\'Franklin Gothic Medium\',\'Arial Narrow\',Arial,sans-serif'],['black','Arial Black (tebal)','\'Arial Black\',Gadget,sans-serif'],['impact','Impact (judul)','Impact,\'Arial Narrow Bold\',sans-serif'],['serif','Georgia','Georgia,serif'],['times','Times New Roman','\'Times New Roman\',Times,serif'],['palatino','Palatino','\'Palatino Linotype\',Palatino,serif'],['cambria','Cambria','Cambria,Georgia,serif'],['garamond','Garamond','Garamond,\'Times New Roman\',serif'],['bookman','Bookman Old Style','\'Bookman Old Style\',Bookman,serif']];
@@ -2016,7 +2016,7 @@ function cetak(h,j,tj){tj=tj||(j==='dapur'||j==='bar'?'order':'nota');const p=pr
  cetakB(h,j,tj)}
 function cetakB(h,j,tj){const p=prnPick(j||'nota',tj),w=+p.w||58,f=+p.f||12,c=Math.max(1,Math.min(5,+p.c||1));
  let st=document.getElementById('prs');if(!st){st=document.createElement('style');st.id='prs';document.head.appendChild(st)}
- st.textContent=`@page{size:${w}mm auto;margin:0}@media print{#pr{width:${w}mm!important;font-size:${Math.round(f*(+tpl(tj).sz||100))/100}px!important}${tplCss('#pr',1,tj)}}`;
+ st.textContent=`@page{size:${w}mm auto;margin:0}@media print{#pr{width:${w}mm!important;font-size:${Math.round(f*(+tpl(tj).sz||100))/100}px!important}${tplCss('#pr',1,tj,(w-(w>=75?72:w>=55?48:Math.max(10,w-10)))/2)}}`;
  let x='';for(let k=0;k<c;k++)x+=`<div${k<c-1?' style="page-break-after:always"':''}>${h}</div>`;
  $('#pr').innerHTML=x;const im=[...$('#pr').querySelectorAll('img')];if(!im.length)window.print();else Promise.all(im.map(i=>i.decode?i.decode().catch(()=>0):0)).then(()=>window.print())}
 /* ===== CETAK LANGSUNG (ESC/POS: Web Serial / Bluetooth) ===== */

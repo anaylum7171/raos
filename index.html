@@ -2104,7 +2104,7 @@ function orderHtml(kt,L,o,ulang,label,waktu){const e=tpl('order').e,J='order';
  const row=g=>{if(!g.pk){const i=g.i;return `<div><b>${rem(i)}x ${esc(i.nama)}</b>${nTxtI(i)&&e.catitem?ES(J,'catitem','&nbsp;&nbsp;*'+esc(nTxtI(i))):''}${e.resep?ES(J,'resep',rcHtml(i,rem(i),e.resepx,areaBgL(label)||isBg(i.n))):''}</div>`}
   const c0=g.c[0],pq=g.pr&&c0.qty>0?Math.max(1,Math.round(g.pr.qty*rem(c0)/c0.qty)):rem(c0),
    nm=g.c.map(c=>{const pp=g.pr&&g.pr.qty>0?Math.round(c.qty/g.pr.qty*100)/100:1;return ES(J,'paket','- '+(pp>1?pp+'x ':'')+esc(c.nama),'padding-left:14px;')}).join('');
-  return `<div><b>${pq}x ${esc(c0.pkn)}</b>${nTxtI(c0)&&e.catitem?ES(J,'catitem','&nbsp;&nbsp;*'+esc(nTxtI(c0))):''}${(v=>v==null?e.paket:v===1)(pkV(c0,'d'))?nm:''}${e.resep?g.c.map(c=>ES(J,'resep',rcHtml(c,rem(c),e.resepx,areaBgL(label)||isBg(c.n)))).join(''):''}</div>`};
+  return `<div><b>${pq}x ${esc(c0.pkn)}</b>${nTxtI(c0)&&e.catitem?ES(J,'catitem','&nbsp;&nbsp;*'+esc(nTxtI(c0))):''}${kt==='bar'||(v=>v==null?e.paket:v===1)(pkV(c0,'d'))?nm:''}${e.resep?g.c.map(c=>ES(J,'resep',rcHtml(c,rem(c),e.resepx,areaBgL(label)||isBg(c.n)))).join(''):''}</div>`};
  return `<div style="page-break-after:always">${e.judul?ES(J,'judul',`<b>${kt=='bar'?'BARTENDER':'DAPUR'}${ulang?' (ULANG)':''}</b>`):''}${infoH(J,[['meja',e.meja&&esc(label)],['waktu',e.waktu&&waktu]])}${e.cn?cnS(J,o):''}${ES(J,'item',G.map(row).join(''))}<hr></div>`}
 function checkerHtml(o,L,label,waktu){const e=tpl('checker').e,J='checker',n=L.reduce((a,i)=>a+i.qty,0);let rows='';
  L.forEach(i=>{for(let k=0;k<i.qty;k++)rows+=`<div>☐ <b>${esc(i.nama)}</b>${i.pkn&&e.paket?' '+esS(J,'paket','['+esc(i.pkn)+']'):''}</div>${i.n&&e.catitem?ES(J,'catitem','*'+esc(i.n),'padding-left:18px;'):''}`});

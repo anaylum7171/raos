@@ -2540,8 +2540,20 @@ function paySheet(part){const c=calc(),o=part===2?payO():O[pay.mid],ok=okOf(o),p
  if(hasVc&&(!VCK||VCK.mid!==pay.mid||!VCK.inl)){const cc=vcOf(o.items);VCK={mid:pay.mid,back:true,inl:true,k:cc?cc.vc.k:(vcOn()[0]||{}).id}}
  if(hasLy&&(!LYK||LYK.mid!==pay.mid||!LYK.inl))LYK={mid:pay.mid,back:true,inl:true,r:null};
  pay.op=pay.op||{};const sec=(k,ic,t,on,txt,col,body)=>{const op=!!pay.op[k];return `<div class="pys${on?'':' blm'}${op?' open':''}"><button class="pysh" onclick="payTog('${k}')"><span>${ic} ${t}</span><span class="pyv"${on?` style="color:${col}"`:''}>${txt}</span><i>${op?'Tutup':on?'Ubah':'＋ Isi'}</i></button>${op?`<div class="pyx">${body()}</div>`:''}</div>`};
- return sec('dk','🏷','Diskon',dA>0,dA>0?'-'+rp(dA):'belum ada','#c0392b',()=>pyDkBody(o))+(hasVc?sec('vc','🎫','Voucher',vA>0,vA>0?'-'+rp(vA):'belum ada','#6a4fb0',()=>pyVcBody(o)):'')+(hasLy?sec('ly','⭐','Member',!!mb,mb?(lA>0?'-'+rp(lA):esc(mb.n||'terpasang')):'belum ada','#1f6b45',()=>pyLyBody(o)):'')+sec('ok','🛵','Ongkos kirim',ok>0,ok>0?'+'+rp(ok):'belum ada','#1b6f8a',()=>pyOkBody(o))}
-function payTog(k){pay.op=pay.op||{};pay.op[k]=!pay.op[k];if(pay.op[k])pay.foc={dk:'#pyf',vc:'#vcq',ly:'#lyh',ok:'#okv'}[k];payUI()}
+ const hasDisc=pA+dA+vA+lA>0,au=knAuto(o),kv=pay.kn||au;
+ return sec('dk','🏷','Diskon',dA>0,dA>0?'-'+rp(dA):'belum ada','#c0392b',()=>pyDkBody(o))+(hasVc?sec('vc','🎫','Voucher',vA>0,vA>0?'-'+rp(vA):'belum ada','#6a4fb0',()=>pyVcBody(o)):'')+(hasLy?sec('ly','⭐','Member',!!mb,mb?(lA>0?'-'+rp(lA):esc(mb.n||'terpasang')):'belum ada','#1f6b45',()=>pyLyBody(o)):'')+(hasDisc?sec('kn','👤','Penerima promo/diskon',!!kv,kv?esc(kv.n||kv.hp)+(pay.kn?'':' <small>(otomatis)</small>'):'opsional','#1f7a8c',()=>pyKnBody(o,au)):'')+sec('ok','🛵','Ongkos kirim',ok>0,ok>0?'+'+rp(ok):'belum ada','#1b6f8a',()=>pyOkBody(o))}
+function knAuto(o){const m=mbOf(o),v=vcOf(o.items);if(m&&m.hp)return{n:m.n||(CFG.mbNm||{})[m.hp]||'',hp:m.hp};if(v&&v.vc&&v.vc.hp)return{n:v.vc.n||'',hp:v.vc.hp};return null}
+function knSug(){const M={};(CFG.kons||[]).forEach(x=>{if(x.nama||x.hp)M[hpNorm(x.hp)||String(x.nama).toLowerCase()]={n:x.nama||'',hp:hpNorm(x.hp)}});Object.entries(CFG.mbNm||{}).forEach(([h,n])=>{const k=hpNorm(h);if(!M[k])M[k]={n,hp:k}});return Object.values(M)}
+function payKn(v){v=String(v||'').trim();if(!v){pay.kn=null;return}const L=knSug(),d=v.replace(/\D/g,'');let r=null;
+ if(d.length>=8){const h=hpNorm(v),f=L.find(x=>x.hp===h);r={n:f?f.n:'',hp:h}}
+ else{const f=L.find(x=>String(x.n).toLowerCase()===v.toLowerCase()||(x.n+' · '+x.hp).toLowerCase()===v.toLowerCase());r=f?{n:f.n,hp:f.hp}:{n:v.slice(0,60),hp:''}}
+ pay.kn=r}
+function pyKnBody(o,au){const L=knSug();
+ return `<div style="font-size:13px;color:#555;margin-bottom:6px">Catat siapa yang menerima promo/diskon/voucher ini supaya muncul di daftar Konsumen. Boleh dikosongkan.${au&&!pay.kn?`<br><b>Otomatis:</b> ${esc(au.n||'')} ${esc(au.hp||'')} (dari member/voucher)`:''}</div>
+ <input class="kt" id="knpq" list="knpl" type="text" maxlength="60" autocomplete="off" placeholder="Nama atau No HP konsumen" value="${esc(pay.kn?(pay.kn.n?pay.kn.n+(pay.kn.hp?' · '+pay.kn.hp:''):pay.kn.hp):'')}" oninput="payKn(this.value)" onchange="payUI()"><datalist id="knpl">${L.slice(0,300).map(x=>`<option value="${esc(x.n?x.n+(x.hp?' · '+x.hp:''):x.hp)}"></option>`).join('')}</datalist>
+ ${pay.kn?'<button class="g" style="margin-top:6px" onclick="pay.kn=null;payUI()">Hapus</button>':''}`}
+
+function payTog(k){pay.op=pay.op||{};pay.op[k]=!pay.op[k];if(pay.op[k])pay.foc={dk:'#pyf',vc:'#vcq',ly:'#lyh',kn:'#knpq',ok:'#okv'}[k];payUI()}
 function setBayar(v){pay.bayar=v;payUI()}
 function addBayar(v){pay.bayar=(+pay.bayar||0)+v;payUI()}
 function hapusLine(i){if(pay.lines[i]&&pay.lines[i].dp)return alert('DP otomatis dipotong dari pesanan DP dan tidak bisa dihapus.');pay.lines.splice(i,1);payUI()}
@@ -2588,7 +2600,7 @@ async function konfirmBayar(){
  let rcv=null;if(rcvOn(lbl(mid))){rcv=pay.rcv===undefined||pay.rcv===''?rcvDef(lbl(mid),total):Math.round(+pay.rcv);}
  const ok=$('#okb'),reset=()=>{ok.disabled=false;ok.innerHTML=okLbl()};
  ok.disabled=true;ok.textContent='Menyimpan...';
- const snap=JSON.parse(JSON.stringify(o)),wkN=new Date().toLocaleString('id-ID'),nota={lbl:lbl(mid),waktu:wkN,kasir:curId(),ts:new Date().toISOString(),items:snap.items,dt:snap.dt,ok:okOf(snap),bb:bbOf(snap),rb:c.rb,cn:snap.cn,total,lines,kembali,metode,bayar:bayarT,...(rcv!=null?{rcv}:{})},d={action:'pay',meja:mid,label:lbl(mid),total,lines,kembali,metode,bayar:bayarT,nota};
+ const snap=JSON.parse(JSON.stringify(o)),wkN=new Date().toLocaleString('id-ID'),nota={lbl:lbl(mid),waktu:wkN,kasir:curId(),ts:new Date().toISOString(),items:snap.items,dt:snap.dt,ok:okOf(snap),bb:bbOf(snap),rb:c.rb,cn:snap.cn,total,lines,kembali,metode,bayar:bayarT,...(rcv!=null?{rcv}:{}),...(pay.kn&&(pay.kn.n||pay.kn.hp)?{kn:{n:pay.kn.n||'',hp:pay.kn.hp||''}}:{})},d={action:'pay',meja:mid,label:lbl(mid),total,lines,kembali,metode,bayar:bayarT,nota};
  if(sp)d.part=sp.part;
  if(o.dp){d.dpId=o.dp;nota.dp={id:o.dp,jumlah:sumL(lines.filter(l=>l.dp))}}
  let no;
@@ -5465,12 +5477,13 @@ function vcApplyRows(i,rows,fn){const nz=x=>String(x==null?'':x).trim().toLowerC
 let VCR=null;
 async function vcRekap(){const a=$('#vra').value,b=$('#vrb').value,el=$('#vrk');if(!a||!b||a>b)return alert('Periode tidak valid.');el.innerHTML='Memuat…';
  let N;try{N=await vcNotas(a,b)}catch(x){el.innerHTML='<span style="color:#c0392b">Gagal memuat. Periksa koneksi.</span>';return}
- const R=[];N.forEach(x=>{const d=noTgl(String(x.no)),n=x.n||{},v=(vcOf(n.items)||{}).vc;if(d<a||d>b||!v)return;R.push({tgl:d,no:String(x.no),meja:n.lbl||'',pn:v.pn,id:v.id,nm:v.n,diskon:vcAmt(n.items),total:+n.total||0})});
+ const R=[];N.forEach(x=>{const d=noTgl(String(x.no)),n=x.n||{},v=(vcOf(n.items)||{}).vc;if(d<a||d>b||!v)return;R.push({tgl:d,no:String(x.no),meja:n.lbl||'',pn:v.pn,id:v.id,nm:v.n,diskon:vcAmt(n.items),total:+n.total||0,n})});
  R.sort((p,q)=>p.tgl<q.tgl?-1:p.tgl>q.tgl?1:p.no<q.no?-1:1);VCR={a,b,R};
  if(!R.length){el.innerHTML='<div style="color:#777;padding:6px">Tidak ada pemakaian voucher pada periode ini.</div>';return}
- const G={};R.forEach(r=>{const g=G[r.pn]||(G[r.pn]={});const e=g[r.id]||(g[r.id]={nm:r.nm,n:0,d:0});e.n++;e.d+=r.diskon});
- el.innerHTML=Object.keys(G).map(pn=>{const L=Object.entries(G[pn]).sort((x,y)=>y[1].d-x[1].d),tn=L.reduce((s,x)=>s+x[1].n,0),td=L.reduce((s,x)=>s+x[1].d,0);
-  return `<div style="margin:8px 0"><b>${esc(pn)}</b> <small style="color:#666">· ${tn} pemakaian · total diskon ${rp(td)}</small><table class="vkt"><thead><tr><th>No ID</th><th>Nama</th><th>Pakai</th><th>Diskon</th></tr></thead><tbody>${L.map(([id,e])=>`<tr><td>${esc(id)}</td><td>${esc(e.nm)}</td><td align="right">${e.n}x</td><td align="right">${rp(e.d)}</td></tr>`).join('')}</tbody></table></div>`}).join('')+`<button class="g" onclick="vcCsv()">⬇ Unduh rincian (CSV)</button>`}
+ const G={};R.forEach((r,ix)=>{(G[r.pn]||(G[r.pn]=[])).push([r,ix])});
+ el.innerHTML=Object.keys(G).map(pn=>{const L=G[pn],td=L.reduce((s,x)=>s+x[0].diskon,0);
+  return `<div style="margin:8px 0"><b>${esc(pn)}</b> <small style="color:#666">· ${L.length} pemakaian · total diskon ${rp(td)}</small><div style="overflow-x:auto"><table class="vkt"><thead><tr><th>Tanggal</th><th>No Nota</th><th>No ID</th><th>Nama</th><th>Diskon</th><th></th></tr></thead><tbody>${L.map(([r,ix])=>`<tr><td style="white-space:nowrap">${esc(tglF(r.tgl))}</td><td style="white-space:nowrap"><b>${esc(r.no)}</b></td><td>${esc(r.id)}</td><td>${esc(r.nm)}</td><td align="right" style="white-space:nowrap">${rp(r.diskon)}</td><td><button class="g" style="padding:3px 9px;font-size:12px" onclick="vcNota(${ix})">🧾 Rincian</button></td></tr>`).join('')}</tbody></table></div></div>`}).join('')+`<button class="g" onclick="vcCsv()">⬇ Unduh rincian (CSV)</button>`}
+function vcNota(i){const r=VCR&&VCR.R[i];if(!r||!r.n)return alert('Data nota tidak ditemukan.');try{mdlEl().innerHTML=`<div class="mbox pvn"><h2>🧾 Rincian Nota ${esc(r.no)}</h2><div class="prev">${notaHtml({...r.n,no:r.n.no||r.no},0)}</div><div class="mt"><button onclick="bmX()">Tutup</button></div></div>`;tplApply('nota')}catch(e){bmX();alert('Gagal menampilkan nota: '+e.message)}}
 function vcCsv(){if(!VCR||!VCR.R.length)return;const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
  const o=['Tanggal,No Nota,Meja,Perusahaan,No ID,Nama,Diskon (Rp),Total Bayar (Rp)',...VCR.R.map(r=>[r.tgl,q(r.no),q(r.meja),q(r.pn),q(r.id),q(r.nm),r.diskon,r.total].join(','))];
  dlBlob(new Blob(['﻿'+o.join('\r\n')],{type:'text/csv;charset=utf-8'}),'voucher-karyawan-'+VCR.a+'_'+VCR.b+'.csv')}
@@ -5719,24 +5732,41 @@ const KN_ICO='<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M
 const knDays=d=>d?Math.max(0,Math.floor((new Date(hari()+'T00:00:00')-new Date(String(d).slice(0,10)+'T00:00:00'))/864e5)):null;
 function knBd(l){if(!l||!/^\d{4}-\d{2}-\d{2}$/.test(l))return null;const t=hari(),y=+t.slice(0,4);let d=new Date(y,+l.slice(5,7)-1,+l.slice(8,10));const T=new Date(t+'T00:00:00');if(d<T)d=new Date(y+1,+l.slice(5,7)-1,+l.slice(8,10));return Math.round((d-T)/864e5)}
 async function knInit(){const el=$('#knw');if(!el)return;const k=kn.d+'|'+hari();if(!kn.busy&&(kn.k!==k||Date.now()-kn.t>3e5))return knFetch();knRender()}
-async function knFetch(){const d=kn.d,a=d>=99999?'2000-01-01':hariOff(-(d-1)),b=hari();kn.busy=true;kn.err='';kn.k=d+'|'+hari();knRender();
+async function knNotas(a,b){const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),W=[];
+ let c=new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10));const e=new Date(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10));
+ while(c<=e){const f=new Date(c);f.setDate(f.getDate()+9);const t=f>e?e:f;W.push([ymd(c),ymd(t)]);c=new Date(t);c.setDate(c.getDate()+1)}
+ let N=[];for(let i=0;i<W.length;i+=8){const A=await Promise.all(W.slice(i,i+8).map(w=>fetch(gq({nota:'1',dari:w[0],sampai:w[1],max:'2000'})).then(r=>r.json())));A.forEach(x=>{if(!Array.isArray(x))throw new Error('data nota gagal dimuat');N=N.concat(x)})}
+ return N.filter(x=>{const t=noTgl(String(x.no));return t>=a&&t<=b})}
+async function knFetch(){const d=kn.d,a=d>=99999?hariOff(-729):hariOff(-(d-1)),b=hari();kn.busy=true;kn.err='';kn.k=d+'|'+hari();knRender();
  try{let N,P,DP;
   if(!U){N=J('NT',[]).filter(x=>{const t=noTgl(String(x.no));return t>=a&&t<=b});P=utangLocal();DP=(J('DP',{list:[]}).list)||[]}
-  else{const [r1,r2,r3]=await Promise.all([fetch(gq({report:'1',dari:a,sampai:b})).then(r=>r.json()),fetch(gq({utang:'1',q:''})).then(r=>r.json()).catch(()=>[]),fetch(gq({dp:'1'})).then(r=>r.json()).catch(()=>({}))]);
-   if(!r1||!Array.isArray(r1.nota))throw new Error('data nota gagal dimuat');N=r1.nota;P=Array.isArray(r2)?r2:[];DP=(r3&&r3.list)||[]}
+  else{const [r1,r2,r3]=await Promise.all([knNotas(a,b),fetch(gq({utang:'1',q:''})).then(r=>r.json()).catch(()=>[]),fetch(gq({dp:'1'})).then(r=>r.json()).catch(()=>({}))]);
+   N=r1;P=Array.isArray(r2)?r2:[];DP=(r3&&r3.list)||[]}
   kn.N=N;kn.P=P;kn.DP=DP;kn.t=Date.now();knBuild()}
  catch(e){kn.err=String(e.message||e);kn.k=''}
  kn.busy=false;knRender()}
+function knBen(n){const R=[];if(!n||!Array.isArray(n.items))return R;let k=0,di=0;const DI=[];
+ n.items.forEach(i=>{if(i.kat==='diskon'){di+=-i.harga*i.qty;DI.push(i);return}if(i.pkn)return;k+=i.harga*i.qty});
+ const ok=Math.max(0,+n.ok||0),bb=Math.max(0,Math.round(+n.bb||0)),sub=Math.max(0,k-di)+ok+bb,rb=Math.max(0,+n.rb||0),dt=Math.max(0,sub-(+n.total||0)-rb);
+ DI.forEach(i=>{const v=-i.harga*i.qty;if(!(v>0))return;
+  if(i.vc)R.push({s:'voucher',nama:i.vc.pn||'Voucher',v});else if(i.lr)R.push({s:'member',nama:'Hadiah member',v});else if(i.pq)R.push({s:'promo',nama:String(i.nama).split(':')[0],v});else R.push({s:'diskon',nama:String(i.nama||'Diskon').slice(0,40),v})});
+ if(n.dt&&dt>0){const d=n.dt;if(d.vc)R.push({s:'voucher',nama:d.vc.pn||'Voucher',v:dt});else if(d.sb)R.push({s:'promo',nama:d.nm||'Promo minimal belanja',v:dt});else if(d.mb&&d.mb.rw)R.push({s:'member',nama:'Hadiah member',v:dt});else R.push({s:'diskon',nama:'Diskon total',v:dt})}
+ return R}
+const KNBS={voucher:'🎫 Voucher',promo:'🎁 Promo',member:'⭐ Member',diskon:'🏷 Diskon'};
 function knBuild(){const byH={},byN={},A=[],nm=s=>String(s||'').trim().toLowerCase();
  const get=(hp,nama,mk)=>{hp=hpNorm(hp);const n=nm(nama);let c=(hp&&byH[hp])||(n&&byN[n])||null;
-  if(!c){if(!hp&&!n)return null;c={nama:'',hp:'',lhr:'',cat:'',mid:'',member:false,notas:[],utang:0,utangN:0,dp:0,dpN:0,vc:0,vcRp:0,U:[],D:[],ix:A.length};A.push(c)}
+  if(!c){if(!hp&&!n)return null;c={nama:'',hp:'',lhr:'',cat:'',mid:'',member:false,notas:[],utang:0,utangN:0,dp:0,dpN:0,vc:0,vcRp:0,U:[],D:[],B:[],ix:A.length};A.push(c)}
   if(hp&&!c.hp)c.hp=hp;if(!c.nama&&nama)c.nama=String(nama).trim();if(c.hp)byH[c.hp]=c;if(nm(c.nama))byN[nm(c.nama)]=c;if(hp)byH[hp]=c;if(n)byN[n]=c;return c};
  (CFG.kons||[]).forEach(x=>{const c=get(x.hp,x.nama);if(!c)return;c.mid=x.id;c.lhr=x.lhr||'';c.cat=x.cat||'';if(x.nama)c.nama=x.nama;if(x.hp)c.hp=hpNorm(x.hp)});
  const NMB=CFG.mbNm||{};
  (kn.N||[]).forEach(x=>{const n=x.n||{},d=noTgl(String(x.no)),tot=+n.total||0,seen=new Set(),add=c=>{if(!c||seen.has(c))return;seen.add(c);c.notas.push({no:String(x.no),d,tot,items:n.items||[]})};
   const m=n.dt&&n.dt.mb;if(m&&m.hp){const c=get(m.hp,NMB[m.hp]||m.n);if(c){c.member=true;add(c)}}
   (n.lines||[]).forEach(l=>{if(l.metode==='Utang'&&l.ket)add(get('',l.ket))});
-  (n.items||[]).forEach(i=>{if(i.vc&&i.vc.hp){const c=byH[hpNorm(i.vc.hp)];if(c){add(c);c.vc+=1;c.vcRp+=Math.abs((+i.harga||0)*(+i.qty||0))}}})});
+  (n.items||[]).forEach(i=>{if(i.vc&&i.vc.hp){const c=byH[hpNorm(i.vc.hp)];if(c){add(c);c.vc+=1;c.vcRp+=Math.abs((+i.harga||0)*(+i.qty||0))}}});
+  {const bn=knBen(n);if(bn.length){let c=null;if(n.kn&&(n.kn.hp||n.kn.n))c=get(n.kn.hp,n.kn.n);
+   if(!c&&m&&m.hp)c=byH[hpNorm(m.hp)]||null;if(!c){const vi=(n.items||[]).find(i=>i.vc&&i.vc.hp);if(vi)c=byH[hpNorm(vi.vc.hp)]||get(vi.vc.hp,/^kode umum$/i.test(vi.vc.n||'')?'':vi.vc.n)}
+   if(!c){const vn=(n.items||[]).find(i=>i.vc&&!i.vc.hp&&i.vc.n&&!/^kode umum$/i.test(i.vc.n));if(vn){c=get('',vn.vc.n);if(c){if(!c.ket)c.ket=[vn.vc.pn,vn.vc.id?'ID '+vn.vc.id:''].filter(Boolean).join(' · ');c.vc+=1;c.vcRp+=Math.abs((+vn.harga||0)*(+vn.qty||0))}}}
+   if(c){add(c);bn.forEach(b=>c.B.push({d,no:String(x.no),s:b.s,nama:b.nama,v:b.v}))}}}});
  Object.keys(NMB).forEach(hp=>{const c=get(hp,NMB[hp]);if(c)c.member=true});
  (kn.P||[]).forEach(x=>{const c=get('',x.nama);if(c&&(+x.sisa||0)>0){c.utang+=+x.sisa||0;c.utangN++;c.U.push(x)}});
  (kn.DP||[]).forEach(r=>{if(r.st!=='aktif')return;const c=get(r.telp,r.nama);if(c){c.dp+=(r.dpIn||[]).reduce((a,y)=>a+(+y.nom||0),0);c.dpN++;c.D.push(r)}});
@@ -5745,9 +5775,9 @@ function knBuild(){const byH={},byN={},A=[],nm=s=>String(s||'').trim().toLowerCa
   const F={};c.notas.forEach(z=>(z.items||[]).forEach(i=>{if(i.kat==='diskon'||i.pkn||!(+i.qty>0))return;F[i.nama]=(F[i.nama]||0)+(+i.qty||0)}));c.fav=Object.entries(F).sort((a,b)=>b[1]-a[1]).slice(0,3);
   c.bd=knBd(c.lhr);c.tag=[];
   if(c.visits>=5)c.tag.push('setia');if(c.visits>0&&c.visits<=2&&c.first&&knDays(c.first)<=30)c.tag.push('baru');
-  if(c.last&&c.ld>kn.lama)c.tag.push('lama');if(c.bd!=null&&c.bd<=30)c.tag.push('ult');if(c.utang>0)c.tag.push('utang');if(c.dp>0)c.tag.push('dp')});
+  if(c.last&&c.ld>kn.lama)c.tag.push('lama');if(c.bd!=null&&c.bd<=30)c.tag.push('ult');if(c.utang>0)c.tag.push('utang');if(c.dp>0)c.tag.push('dp');c.bN=new Set(c.B.map(z=>z.no)).size;c.bRp=c.B.reduce((a,z)=>a+z.v,0);if(c.B.length)c.tag.push('ben')});
  kn.A=A}
-const KNSEG=[['','Semua'],['setia','⭐ Setia'],['baru','🆕 Baru'],['lama','😴 Lama tak datang'],['ult','🎂 Ulang tahun'],['utang','💳 Berutang'],['dp','📦 Ada DP']];
+const KNSEG=[['','Semua'],['setia','⭐ Setia'],['baru','🆕 Baru'],['lama','😴 Lama tak datang'],['ult','🎂 Ulang tahun'],['utang','💳 Berutang'],['dp','📦 Ada DP'],['ben','🎁 Dapat promo/voucher/diskon']];
 function knList(){const q=kn.q.trim().toLowerCase();let L=kn.A.filter(c=>(!kn.seg||c.tag.includes(kn.seg))&&(!q||(c.nama+' '+c.hp+' '+c.cat).toLowerCase().includes(q)));
  const S={total:(a,b)=>b.total-a.total,visits:(a,b)=>b.visits-a.visits,nama:(a,b)=>String(a.nama||'~').localeCompare(String(b.nama||'~'),'id'),last:(a,b)=>String(b.last).localeCompare(String(a.last)),lama:(a,b)=>(b.last?b.ld:-1)-(a.last?a.ld:-1),utang:(a,b)=>b.utang-a.utang,bd:(a,b)=>(a.bd==null?999:a.bd)-(b.bd==null?999:b.bd)};
  return L.sort(S[kn.so]||S.total)}
@@ -5759,24 +5789,25 @@ function knRender(){const el=$('#knw');if(!el)return;
  const rem=(ult.length||lm.length)?`<div class="knr">${ult.length?`<div><b>🎂 Ulang tahun 7 hari ke depan</b>${ult.map(c=>`<span class="knc">${esc(c.nama||c.hp)} <i>${c.bd===0?'hari ini':c.bd+' hari lagi'}</i>${knWa(c,'ult')?`<a href="${knWa(c,'ult')}" target="_blank" rel="noopener">WA</a>`:''}</span>`).join('')}</div>`:''}${lm.length?`<div><b>😴 Pelanggan setia yang lama tidak datang</b>${lm.map(c=>`<span class="knc">${esc(c.nama||c.hp)} <i>${c.ld} hari</i><a href="${knWa(c,'lama')}" target="_blank" rel="noopener">WA</a></span>`).join('')}</div>`:''}</div>`:'';
  el.innerHTML=`<div class="knh"><span class="knhi">${KN_ICO}</span><div><h3>Konsumen</h3><small>Satu daftar konsumen dari Member, utang pelanggan, DP, dan voucher, lengkap dengan riwayat belanja. Nama dan No HP yang diisi di sini otomatis menyatu dengan data yang sama.</small></div></div>
  <div class="knks">${kpi('Total konsumen',A.length.toLocaleString('id-ID'))}${kpi('Datang ≤ 30 hari',aktif)}${kpi('Baru (30 hari)',baru)}${kpi('Lama tak datang',lama,'> '+kn.lama+' hari')}${kpi('Total utang konsumen',rp(ut))}</div>${rem}
- <div class="knt"><input type="search" id="knq" value="${esc(kn.q)}" placeholder="🔍 Cari nama, No HP, catatan" oninput="kn.q=this.value;knRows()"><label>Urut <select onchange="kn.so=this.value;knRows()">${[['total','Total belanja'],['visits','Kunjungan'],['last','Terakhir datang'],['lama','Terlama tidak datang'],['utang','Utang'],['bd','Ulang tahun terdekat'],['nama','Nama A-Z']].map(o=>`<option value="${o[0]}" ${kn.so===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label><label>Periode <select onchange="kn.d=+this.value;knFetch()">${[[90,'90 hari'],[365,'1 tahun'],[99999,'Semua']].map(o=>`<option value="${o[0]}" ${kn.d===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label><label>Lama tak datang <select onchange="kn.lama=+this.value;knBuild();knRender()">${[30,60,90].map(v=>`<option value="${v}" ${kn.lama===v?'selected':''}>&gt; ${v} hari</option>`).join('')}</select></label><span style="flex:1"></span><button class="g" onclick="knDetail(-1)">＋ Tambah konsumen</button><button class="g mnx" onclick="knXls()">⬇ Excel</button></div>
+ <div class="knt"><input type="search" id="knq" value="${esc(kn.q)}" placeholder="🔍 Cari nama, No HP, catatan" oninput="kn.q=this.value;knRows()"><label>Urut <select onchange="kn.so=this.value;knRows()">${[['total','Total belanja'],['visits','Kunjungan'],['last','Terakhir datang'],['lama','Terlama tidak datang'],['utang','Utang'],['bd','Ulang tahun terdekat'],['nama','Nama A-Z']].map(o=>`<option value="${o[0]}" ${kn.so===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label><label>Periode <select onchange="kn.d=+this.value;knFetch()">${[[90,'90 hari'],[365,'1 tahun'],[99999,'2 tahun']].map(o=>`<option value="${o[0]}" ${kn.d===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label><label>Lama tak datang <select onchange="kn.lama=+this.value;knBuild();knRender()">${[30,60,90].map(v=>`<option value="${v}" ${kn.lama===v?'selected':''}>&gt; ${v} hari</option>`).join('')}</select></label><span style="flex:1"></span><button class="g" onclick="knDetail(-1)">＋ Tambah konsumen</button><button class="g mnx" onclick="knXls()">⬇ Excel</button></div>
  <div class="knsg">${KNSEG.map(o=>`<button type="button" class="${kn.seg===o[0]?'on':''}" onclick="kn.seg='${o[0]}';knRender()">${o[1]}${o[0]?` <small>${A.filter(c=>c.tag.includes(o[0])).length}</small>`:''}</button>`).join('')}</div>
  ${kn.busy?'<p class="leg" style="padding:10px">Memuat data konsumen...</p>':kn.err?`<p class="leg" style="padding:10px;color:#a93226">Gagal memuat: ${esc(kn.err)} <button class="g" onclick="knFetch()">Coba lagi</button></p>`:''}
- <div class="knw2"><table class="knT"><thead><tr><th>Nama</th><th>No HP</th><th class="r">Kunj.</th><th class="r">Total belanja</th><th class="r">Rata-rata</th><th>Terakhir</th><th class="r">Utang</th><th class="r">DP</th><th></th></tr></thead><tbody id="knb"></tbody></table></div><p class="leg" id="knc" style="padding:6px 2px"></p>
- <p class="leg" style="font-size:12px;padding:2px">Kunjungan dan belanja dihitung dari nota yang bisa dikaitkan ke konsumen: nota Member (lewat No HP), nota utang (lewat nama), dan voucher ber-No HP. Nota tunai tanpa identitas tidak masuk statistik konsumen. Periode statistik: ${kn.d>=99999?'semua':kn.d+' hari'} terakhir.</p>`;knRows()}
+ <div class="knw2"><table class="knT"><thead><tr><th>Nama</th><th>No HP</th><th class="r">Kunj.</th><th class="r">Total belanja</th><th class="r">Rata-rata</th><th>Terakhir</th><th class="r">Utang</th><th class="r">DP</th><th class="r">Potongan diterima</th><th></th></tr></thead><tbody id="knb"></tbody></table></div><p class="leg" id="knc" style="padding:6px 2px"></p>
+ <p class="leg" style="font-size:12px;padding:2px">Kunjungan dan belanja dihitung dari nota yang bisa dikaitkan ke konsumen: nota Member (lewat No HP), nota utang (lewat nama), dan voucher ber-No HP. Promo, voucher, dan diskon dikaitkan lewat Member, voucher ber-No HP, atau kolom 👤 Penerima promo/diskon yang diisi kasir saat pembayaran (opsional; data lama belum ada penerimanya). Nota tunai tanpa identitas tidak masuk statistik konsumen. Periode statistik: ${kn.d>=99999?'2 tahun':kn.d+' hari'} terakhir.</p>`;knRows()}
 function knRows(){const b=$('#knb');if(!b)return;const L=knList();
- b.innerHTML=L.slice(0,300).map(c=>{const tg=c.tag.map(t=>({setia:'⭐',baru:'🆕',lama:'😴',ulttt:'',ult:'🎂',utang:'💳',dp:'📦'})[t]||'').join('');return `<tr onclick="knDetail(${c.ix})"><td><b>${esc(c.nama||'(tanpa nama)')}</b>${c.member?' <span class="knb">Member</span>':''} <span class="knt2">${tg}</span>${c.cat?`<small>${esc(c.cat)}</small>`:''}</td><td>${esc(c.hp||'–')}</td><td class="r">${c.visits||'–'}</td><td class="r">${c.total?rp(c.total):'–'}</td><td class="r">${c.avg?rp(c.avg):'–'}</td><td>${c.last?esc(tglF(c.last))+`<small>${c.ld} hari lalu</small>`:'–'}</td><td class="r ${c.utang?'knu':''}">${c.utang?rp(c.utang):'–'}</td><td class="r">${c.dp?rp(c.dp):'–'}</td><td class="r"><button class="g" onclick="event.stopPropagation();knDetail(${c.ix})">Rinci</button></td></tr>`}).join('')||`<tr><td colspan="9" class="leg" style="text-align:center;padding:18px">${kn.busy?'':'Belum ada konsumen. Konsumen muncul otomatis dari Member, utang pelanggan, dan DP, atau tambahkan manual.'}</td></tr>`;
+ b.innerHTML=L.slice(0,300).map(c=>{const tg=c.tag.map(t=>({setia:'⭐',baru:'🆕',lama:'😴',ulttt:'',ult:'🎂',utang:'💳',dp:'📦',ben:'🎁'})[t]||'').join('');return `<tr onclick="knDetail(${c.ix})"><td><b>${esc(c.nama||'(tanpa nama)')}</b>${c.member?' <span class="knb">Member</span>':''} <span class="knt2">${tg}</span>${c.cat||c.ket?`<small>${esc(c.cat||c.ket)}</small>`:''}</td><td>${esc(c.hp||'–')}</td><td class="r">${c.visits||'–'}</td><td class="r">${c.total?rp(c.total):'–'}</td><td class="r">${c.avg?rp(c.avg):'–'}</td><td>${c.last?esc(tglF(c.last))+`<small>${c.ld} hari lalu</small>`:'–'}</td><td class="r ${c.utang?'knu':''}">${c.utang?rp(c.utang):'–'}</td><td class="r">${c.dp?rp(c.dp):'–'}</td><td class="r">${c.bRp?rp(c.bRp)+'<small>'+c.bN+' nota</small>':'–'}</td><td class="r"><button class="g" onclick="event.stopPropagation();knDetail(${c.ix})">Rinci</button></td></tr>`}).join('')||`<tr><td colspan="10" class="leg" style="text-align:center;padding:18px">${kn.busy?'':'Belum ada konsumen. Konsumen muncul otomatis dari Member, utang pelanggan, dan DP, atau tambahkan manual.'}</td></tr>`;
  const c=$('#knc');if(c)c.textContent=L.length>300?'Menampilkan 300 dari '+L.length+' konsumen. Gunakan pencarian untuk mempersempit.':L.length+' konsumen'}
-function knDetail(ix){const c=ix>=0?kn.A[ix]:{nama:'',hp:'',lhr:'',cat:'',notas:[],fav:[],U:[],D:[],visits:0,total:0,avg:0,last:'',tag:[],vc:0,vcRp:0,ix:-1};if(!c)return;
+function knDetail(ix){const c=ix>=0?kn.A[ix]:{nama:'',hp:'',lhr:'',cat:'',notas:[],fav:[],U:[],D:[],visits:0,total:0,avg:0,last:'',tag:[],vc:0,vcRp:0,B:[],bN:0,bRp:0,ix:-1};if(!c)return;
  const o=document.createElement('div');o.id='knmo';o.className='knmo';o.onclick=e=>{if(e.target===o)o.remove()};
  const wa=(t,l)=>knWa(c,t)?`<a class="knwa" href="${knWa(c,t)}" target="_blank" rel="noopener">${l}</a>`:'';
  o.innerHTML=`<div class="knm"><div class="knmh"><b>${ix>=0?esc(c.nama||c.hp||'Konsumen'):'Tambah konsumen'}</b>${c.member?' <span class="knb">Member</span>':''}<button class="g" onclick="document.getElementById('knmo').remove()">✕</button></div>
  <div class="knf"><label>Nama<input id="knn" value="${esc(c.nama)}" maxlength="60"></label><label>No HP<input id="knh" value="${esc(c.hp)}" inputmode="tel" placeholder="08xxxxxxxxxx"></label><label>Ulang tahun<input type="date" id="knl" value="${esc(c.lhr)}"></label><label style="grid-column:1/-1">Catatan<input id="knx" value="${esc(c.cat)}" maxlength="120" placeholder="mis. alergi seafood, suka meja dekat jendela"></label></div>
  <div class="rowa" style="margin:8px 0"><button onclick="knSave(${ix})">💾 Simpan</button>${c.mid?`<button class="r" onclick="knDel(${ix})">🗑 Hapus data manual</button>`:''}<span style="flex:1"></span>${wa('ulang','💬 WA kangen')}${wa('ult','🎂 WA ulang tahun')}${c.utang?wa('utang','💳 WA tagih utang'):''}</div>
- ${ix>=0?`<div class="knks" style="margin-top:6px">${[['Kunjungan',c.visits||0],['Total belanja',rp(c.total)],['Rata-rata nota',rp(c.avg)],['Terakhir',c.last?esc(tglF(c.last)):'–'],['Utang aktif',rp(c.utang)],['DP aktif',rp(c.dp)],['Voucher dipakai',c.vc?c.vc+'x ('+rp(c.vcRp)+')':'–']].map(z=>`<div class="knk"><small>${z[0]}</small><b style="font-size:15px">${z[1]}</b></div>`).join('')}</div>
+ ${ix>=0?`<div class="knks" style="margin-top:6px">${[['Kunjungan',c.visits||0],['Total belanja',rp(c.total)],['Rata-rata nota',rp(c.avg)],['Terakhir',c.last?esc(tglF(c.last)):'–'],['Utang aktif',rp(c.utang)],['DP aktif',rp(c.dp)],['Voucher dipakai',c.vc?c.vc+'x ('+rp(c.vcRp)+')':'–'],['Potongan diterima',c.bRp?rp(c.bRp)+' ('+c.bN+' nota)':'–']].map(z=>`<div class="knk"><small>${z[0]}</small><b style="font-size:15px">${z[1]}</b></div>`).join('')}</div>
  ${c.fav.length?`<p class="leg" style="padding:2px 0"><b>Menu favorit:</b> ${c.fav.map(f=>esc(f[0])+' ('+f[1]+'x)').join(' · ')}</p>`:''}
  ${c.U.length?`<div class="knsec"><b>💳 Utang belum lunas</b>${c.U.map(x=>`<div>${esc(x.no||'')} · ${esc(x.lbl||'')} <span>${rp(+x.sisa||0)}</span></div>`).join('')}</div>`:''}
  ${c.D.length?`<div class="knsec"><b>📦 Pesanan DP aktif</b>${c.D.map(r=>`<div>${esc(tglF(r.tgl))} ${esc(r.jam||'')} · ${esc(r.cat||'')} <span>${rp((r.dpIn||[]).reduce((a,y)=>a+(+y.nom||0),0))}</span></div>`).join('')}</div>`:''}
+ ${c.B&&c.B.length?`<div class="knsec"><b>🎁 Promo, voucher &amp; diskon yang diterima</b>${[...c.B].sort((a,b)=>b.d.localeCompare(a.d)||String(b.no).localeCompare(String(a.no))).slice(0,30).map(z=>`<div>${esc(tglF(z.d))} · ${KNBS[z.s]||''} ${esc(z.nama)} <span>-${rp(z.v)}</span></div>`).join('')}</div>`:''}
  <div class="knsec"><b>🧾 Riwayat nota terakhir</b>${c.notas.slice(0,10).map(z=>`<div>${esc(tglF(z.d))} · ${esc(String(z.no))} <span>${rp(z.tot)}</span></div>`).join('')||'<div style="color:#888">Belum ada nota yang terkait.</div>'}</div>`:''}</div>`;
  document.body.appendChild(o)}
 async function knSave(ix){const c=ix>=0?kn.A[ix]:null,nama=($('#knn').value||'').trim(),hp=hpNorm($('#knh').value),lhr=$('#knl').value||'',cat=($('#knx').value||'').trim();
@@ -5787,10 +5818,10 @@ async function knSave(ix){const c=ix>=0?kn.A[ix]:null,nama=($('#knn').value||'')
  if(await cfgPut({kons:L},'Konsumen disimpan')){const o=$('#knmo');if(o)o.remove();knBuild();knRender()}}
 async function knDel(ix){const c=kn.A[ix];if(!c||!c.mid||!confirm('Hapus data manual '+(c.nama||c.hp)+'? Riwayat nota, utang, dan DP tidak terhapus.'))return;
  if(await cfgPut({kons:(CFG.kons||[]).filter(x=>x.id!==c.mid)},'Konsumen dihapus')){const o=$('#knmo');if(o)o.remove();knBuild();knRender()}}
-function knXls(){const L=knList();if(!L.length)return alert('Tidak ada data untuk diunduh.');const s=SB('Konsumen',[28,16,13,10,16,14,13,13,30,14,14,14,10,22,30]);
- s.a(['Nama','No HP','Ulang tahun','Kunjungan','Total belanja','Rata-rata nota','Pertama','Terakhir','Menu favorit','Utang','DP aktif','Voucher (x)','Member','Segmen','Catatan'],'h');
- const sg={setia:'Setia',baru:'Baru',lama:'Lama tak datang',ult:'Ulang tahun',utang:'Berutang',dp:'Ada DP'};
- L.forEach(c=>s.a([c.nama||'',c.hp||'',c.lhr||'',c.visits||0,c.total||0,c.avg||0,c.first||'',c.last||'',c.fav.map(f=>f[0]+' ('+f[1]+')').join(', '),c.utang||0,c.dp||0,c.vc||0,c.member?'Ya':'',c.tag.map(t=>sg[t]).join(', '),c.cat||'']));
+function knXls(){const L=knList();if(!L.length)return alert('Tidak ada data untuk diunduh.');const s=SB('Konsumen',[28,16,13,10,16,14,13,13,30,14,14,14,16,10,22,30]);
+ s.a(['Nama','No HP','Ulang tahun','Kunjungan','Total belanja','Rata-rata nota','Pertama','Terakhir','Menu favorit','Utang','DP aktif','Voucher (x)','Potongan diterima','Member','Segmen','Catatan'],'h');
+ const sg={setia:'Setia',baru:'Baru',lama:'Lama tak datang',ult:'Ulang tahun',utang:'Berutang',dp:'Ada DP',ben:'Dapat promo/voucher/diskon'};
+ L.forEach(c=>s.a([c.nama||'',c.hp||'',c.lhr||'',c.visits||0,c.total||0,c.avg||0,c.first||'',c.last||'',c.fav.map(f=>f[0]+' ('+f[1]+')').join(', '),c.utang||0,c.dp||0,c.vc||0,c.bRp||0,c.member?'Ya':'',c.tag.map(t=>sg[t]).join(', '),c.cat||'']));
  dlXlsx('Konsumen '+hari(),[s])}
 function pkTog(id,b){PKO[id]=!PKO[id];const r=document.querySelector('tr[data-pk="'+id+'"]');if(r)r.style.display=PKO[id]?'':'none';b.classList.toggle('open',!!PKO[id])}
 

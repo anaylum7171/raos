@@ -3373,7 +3373,7 @@ function lhBuka(keep){if(!keep){LHR={a:'',b:''};LHF={a:hari(),b:hari()}}LHD={N:[
 async function lhLoad(){const a=lhA(),b=lhB(),ok=t=>t>=a&&t<=b;let N,B,P=[],DP=[];
  try{if(!U){N=J('NT',[]).filter(x=>ok(noTgl(String(x.no))));B=J('BY',[]).filter(x=>ok(x.tgl));P=J('PL',[]).filter(x=>ok(x.tgl))}
   else{const g=async q=>{const r=await fetch(gq(q));const d=await r.json();if(!Array.isArray(d))throw 0;return d};
-   [N,B,P]=await Promise.all([g({nota:'1',dari:a,sampai:b,max:'2000'}),g({biaya:'1',dari:a,sampai:b}),g({lunas:'1',dari:a,sampai:b}).catch(()=>[])]);try{DP=((await(await fetch(gq({dp:'1'}))).json())||{}).list||[]}catch(e){DP=[]}}
+   [N,B,P]=await Promise.all([nAll(a,b),g({biaya:'1',dari:a,sampai:b}),g({lunas:'1',dari:a,sampai:b}).catch(()=>[])]);try{DP=((await(await fetch(gq({dp:'1'}))).json())||{}).list||[]}catch(e){DP=[]}}
   if(!U)DP=(J('DP',{list:[]}).list)||[];
   LHD={N:N.filter(x=>ok(noTgl(String(x.no)))),BA:B.filter(x=>ok(x.tgl)),P:P.filter(x=>ok(x.tgl)),DP,cut:N.length>=2000,msg:'',H:LHD.H};lhBset()}
  catch(e){LHD={N:[],B:[],msg:'Gagal memuat. Periksa koneksi lalu tekan Muat ulang.'}}
@@ -3381,7 +3381,7 @@ async function lhLoad(){const a=lhA(),b=lhB(),ok=t=>t>=a&&t<=b;let N,B,P=[],DP=[
 let LHR={a:'',b:''};
 function lhRange(){if(!LHR.a||!LHR.b){LHR={a:hariOff(-29),b:hari()}}return LHR}
 async function lhHist(){if(RPT.on)return;const {a,b}=lhRange();let N;LHD.H=null;lhChartDraw();
- try{if(!U)N=J('NT',[]);else{const r=await fetch(gq({nota:'1',dari:a,sampai:b}));N=await r.json();if(!Array.isArray(N))throw 0}}catch(e){LHD.H=false;lhChartDraw();return}
+ try{if(!U)N=J('NT',[]);else{N=await nAll(a,b)}}catch(e){LHD.H=false;lhChartDraw();return}
  const H={};N.forEach(x=>{const d=noTgl(String(x.no));if(d<a||d>b)return;const e=H[d]||(H[d]={v:0,n:0});e.v+=+(x.n||{}).total||0;e.n++});LHD.H=H;lhChartDraw()}
 function lhRSet(a,b){if(!a||!b)return;if(a>b)[a,b]=[b,a];const mn=hariOffD(b,-365);if(a<mn)a=mn;LHR={a,b};const x=$('#lhd1'),y=$('#lhd2');if(x)x.value=a;if(y)y.value=b;lhHist()}
 function hariOffD(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
@@ -3582,7 +3582,7 @@ function lhPayTot(N){const R={gof:0,grab:0,shp:0,onl:0,tf:0,cash:0,utang:0,lain:
 async function lhMonthLoad(){const b=lhB(),a=b.slice(0,8)+'01';LHD.MP=null;let N=[];
  try{if(!U)N=J('NT',[]);else{const P=[],ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
    let c=new Date(+a.slice(0,4),+a.slice(5,7)-1,1);const e=new Date(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10));
-   while(c<=e){const f=new Date(c);f.setDate(f.getDate()+9);const t=f>e?e:f;P.push(fetch(gq({nota:'1',dari:ymd(c),sampai:ymd(t),max:'2000'})).then(r=>r.json()));c=new Date(t);c.setDate(c.getDate()+1)}
+   while(c<=e){const f=new Date(c);f.setDate(f.getDate()+9);const t=f>e?e:f;P.push(nAll(ymd(c),ymd(t)));c=new Date(t);c.setDate(c.getDate()+1)}
    const A=await Promise.all(P);A.forEach(x=>{if(!Array.isArray(x))throw 0;if(x.length>=2000)throw 0;N=N.concat(x)})}}
  catch(e){return}
  N=N.filter(x=>{const d=noTgl(String(x.no));return d>=a&&d<=b});LHD.MP={a,b,T:lhPayTot(N)}}
@@ -3861,7 +3861,7 @@ function stMark(y,m,redraw){const ym=y+'-'+String(m+1).padStart(2,'0'),R={},S=st
  if(S&&S.ok)S.d.forEach(d=>{R[d]={c:'mk2',t:''}});
  (CFG.stor||[]).forEach(x=>{if(String(x.tgl).slice(0,7)===ym)R[x.tgl]={c:'mk1',t:stRb(x.nom)}});
  if(!S){const dari=ym+'-01',sampai=ym+'-'+String(new Date(y,m+1,0).getDate()).padStart(2,'0'),o=stMk[ym]={ok:0,d:[]};
-  (async()=>{try{let N;if(!U)N=J('NT',[]);else{const r=await fetch(gq({nota:'1',dari,sampai,max:'5000'}));N=await r.json();if(!Array.isArray(N))N=[]}
+  (async()=>{try{let N;if(!U)N=J('NT',[]);else{N=await nAll(dari,sampai).catch(()=>[])}
    const D=new Set();N.forEach(x=>{const t=noTgl(String(x.no));if(t>=dari&&t<=sampai)D.add(t)});o.d=[...D];o.ok=1;setTimeout(()=>delete stMk[ym],60000)}catch(e){delete stMk[ym];return}
    redraw()})()}
  return R}
@@ -4603,7 +4603,7 @@ async function pnjLoad(){if(!PNJ.dari)PNJ.dari=hari();if(!PNJ.sampai)PNJ.sampai=
  PNJ.busy=true;PNJ.err='';PNJ.k=a+'|'+b;const my=PNJ.seq=(PNJ.seq||0)+1;pnjDraw();
  try{let N=[],B=[];
   if(!U){N=J('NT',[]).filter(x=>{const t=noTgl(String(x.no));return t>=a&&t<=b});B=J('BT',[]).map((x,i)=>({...x,row:i})).filter(x=>x.tgl>=a&&x.tgl<=b)}
-  else{const W=pnjWin(a,b);for(let i=0;i<W.length;i+=6){const R=await Promise.all(W.slice(i,i+6).map(w=>Promise.all([fetch(gq({nota:'1',dari:w[0],sampai:w[1],max:'2000'})).then(r=>r.json()),fetch(gq({batal:'1',dari:w[0],sampai:w[1]})).then(r=>r.json())])));
+  else{const W=pnjWin(a,b);for(let i=0;i<W.length;i+=6){const R=await Promise.all(W.slice(i,i+6).map(w=>Promise.all([nAll(w[0],w[1]),fetch(gq({batal:'1',dari:w[0],sampai:w[1]})).then(r=>r.json())])));
     R.forEach(([n,bt])=>{if(!Array.isArray(n)||!Array.isArray(bt))throw new Error('data gagal dimuat');N=N.concat(n);B=B.concat(bt)})}
    N=N.filter(x=>{const t=noTgl(String(x.no));return t>=a&&t<=b})}
   if(my!==PNJ.seq)return;
@@ -4690,7 +4690,7 @@ const rkBank=()=>{const L=sumbY();return L.includes('Buku bank')?'Buku bank':(L.
 let rkSl={k:'',D:null,busy:false,err:''};
 async function rkFetch(from,to){const a2=from?hariOffD(from,-31):'';let B,N,PL,DP;
  if(!U){B=J('BY',[]);N=J('NT',[]).filter(x=>{const d=noTgl(String(x.no));return(!a2||d>=a2)&&(!to||d<=to)});PL=J('PL',[]).filter(x=>(!from||x.tgl>=from)&&(!to||x.tgl<=to));DP=(J('DP',{list:[]}).list)||[]}
- else{const [r0,r1,r2,r3]=await Promise.all([lrUc.b&&Date.now()-lrUc.t<60000?Promise.resolve(lrUc.b):fetch(gq({biaya:'1',dari:'',sampai:''})).then(r=>r.json()),fetch(gq({nota:'1',dari:a2,sampai:to,max:'2000'})).then(r=>r.json()),fetch(gq({lunas:'1',dari:from,sampai:to,q:''})).then(r=>r.json()).catch(()=>[]),fetch(gq({dp:'1'})).then(r=>r.json()).catch(()=>({}))]);
+ else{const [r0,r1,r2,r3]=await Promise.all([lrUc.b&&Date.now()-lrUc.t<60000?Promise.resolve(lrUc.b):fetch(gq({biaya:'1',dari:'',sampai:''})).then(r=>r.json()),nAll(a2,to),fetch(gq({lunas:'1',dari:from,sampai:to,q:''})).then(r=>r.json()).catch(()=>[]),fetch(gq({dp:'1'})).then(r=>r.json()).catch(()=>({}))]);
   if(!Array.isArray(r0)||!Array.isArray(r1))throw new Error('data tidak dikenali');lrUc={b:r0,t:Date.now()};B=r0;N=r1;PL=Array.isArray(r2)?r2:[];DP=((r3||{}).list)||[]}
  return {B,N,PL,DP}}
 const rkSpan=()=>{if(!by.dari)return '';const mn=Object.values(CFG.rkAw||{}).map(x=>x.tgl).filter(Boolean).sort()[0]||'';return mn&&mn<by.dari?mn:by.dari},rkKey=()=>rkSpan()+'|'+(by.sampai||'');
@@ -5502,7 +5502,7 @@ function vcStart(p){const u=p.u||'hari',d=new Date();
  if(u==='n')return hariOff(-(Math.max(1,+p.n||1)-1));
  return hari()}
 const vcPer=p=>{const u=p.u||'hari';return u==='semua'?'selama program':u==='minggu'?'minggu ini (Sen–Min)':u==='bulan'?'bulan ini':u==='n'?(Math.max(1,+p.n||1))+' hari terakhir':'hari ini'};
-async function vcNotas(a,b){if(!U)return J('NT',[]);const r=await fetch(gq({nota:'1',dari:a,sampai:b,max:'2000'}));const N=await r.json();if(!Array.isArray(N))throw 0;return N}
+async function vcNotas(a,b){if(!U)return J('NT',[]);return nAll(a,b)}
 const vcOf=it=>(it||[]).find(i=>i&&i.vc);
 const vcAmt=it=>(it||[]).reduce((a,i)=>a+(i&&i.vc?-i.harga*i.qty:0),0);
 const vcMatch=(p,m)=>((p.items||[]).length||(p.grp||[]).length)?pmatch(p,m):!pex(p,m);
@@ -6059,7 +6059,7 @@ async function knInit(){const el=$('#knw');if(!el)return;const k=kn.d+'|'+hari()
 async function knNotas(a,b){const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),W=[];
  let c=new Date(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10));const e=new Date(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10));
  while(c<=e){const f=new Date(c);f.setDate(f.getDate()+9);const t=f>e?e:f;W.push([ymd(c),ymd(t)]);c=new Date(t);c.setDate(c.getDate()+1)}
- let N=[];for(let i=0;i<W.length;i+=8){const A=await Promise.all(W.slice(i,i+8).map(w=>fetch(gq({nota:'1',dari:w[0],sampai:w[1],max:'2000'})).then(r=>r.json())));A.forEach(x=>{if(!Array.isArray(x))throw new Error('data nota gagal dimuat');N=N.concat(x)})}
+ let N=[];for(let i=0;i<W.length;i+=8){const A=await Promise.all(W.slice(i,i+8).map(w=>nAll(w[0],w[1])));A.forEach(x=>{if(!Array.isArray(x))throw new Error('data nota gagal dimuat');N=N.concat(x)})}
  return N.filter(x=>{const t=noTgl(String(x.no));return t>=a&&t<=b})}
 async function knFetch(){const d=kn.d,a=d>=99999?hariOff(-729):hariOff(-(d-1)),b=hari();kn.busy=true;kn.err='';kn.k=d+'|'+hari();knRender();
  try{let N,P,DP;
@@ -6611,7 +6611,7 @@ async function txLoad(keep){if(!tx.init){tx.init=1;tx.dari=hari().slice(0,8)+'01
  tx.busy=true;tx.msg='Memuat...';txView();const a=tx.dari||'',b=tx.sampai||'',ok=t=>(!a||t>=a)&&(!b||t<=b);let R={};
  try{if(!U){const BA=J('BY',[]);R={biayaAll:BA,nota:J('NT',[]).filter(x=>ok(noTgl(String(x.no)))),biaya:BA.filter(x=>ok(x.tgl)),lunas:J('PL',[]).filter(x=>ok(x.tgl)),batal:J('BT',[]).map((x,i)=>({...x,row:i})).filter(x=>ok(x.tgl)&&!hidLbl(x.meja)),dp:((J('DP',{list:[]}).list)||[]).filter(r=>ok((r.buat||{}).tgl||r.tgl||''))}}
   else{const g=async q=>{const r=await fetch(gq(q));const d=await r.json();if(!Array.isArray(d))throw new Error('data');return d};
-   const [N,B,P,T]=await Promise.all([g({nota:'1',dari:a,sampai:b,max:'2000'}),g({biaya:'1',dari:'',sampai:''}),g({lunas:'1',dari:a,sampai:b,q:''}).catch(()=>[]),g({batal:'1',dari:a,sampai:b}).catch(()=>[])]);let D=[];try{D=((await(await fetch(gq({dp:'1'}))).json())||{}).list||[]}catch(e){}
+   const [N,B,P,T]=await Promise.all([nAll(a,b),g({biaya:'1',dari:'',sampai:''}),g({lunas:'1',dari:a,sampai:b,q:''}).catch(()=>[]),g({batal:'1',dari:a,sampai:b}).catch(()=>[])]);let D=[];try{D=((await(await fetch(gq({dp:'1'}))).json())||{}).list||[]}catch(e){}
    R={biayaAll:B,nota:N.filter(x=>ok(noTgl(String(x.no)))),biaya:B.filter(x=>ok(x.tgl)),lunas:P.filter(x=>ok(x.tgl)),batal:T.filter(x=>!hidLbl(x.meja)),dp:D.filter(r=>ok((r.buat||{}).tgl||r.tgl||''))};if(N.length>=2000)tx.msg='Nota dibatasi 2000 data terbaru — persempit rentang tanggal.'}
   R.ok=ok;tx.raw=R;tx.L=txRows(R);if(tx.msg==='Memuat...')tx.msg=''}
  catch(e){tx.raw={};tx.L=[];tx.msg='Gagal memuat. Periksa koneksi, lalu coba lagi.'}
@@ -8286,13 +8286,17 @@ async function bkLoad(){if(!BK.d)BK.d=(await bkGet('data'))||{nota:{},biaya:{},l
  for(const k of ['penuh','terbatas']){if(!BK.dir[k]){BK.dir[k]=await bkGet('dir_'+k);await bkPerm(k,false)}}return BK.d}
 async function bkPerm(k,ask){try{const d=BK.dir[k];if(!d)return BK.perm[k]=false;let p=await d.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await d.requestPermission({mode:'readwrite'});BK.perm[k]=p==='granted'}catch(e){BK.perm[k]=false}return BK.perm[k]}
 const bkYmd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* ambil SEMUA nota pada rentang tanggal: server membatasi 2000 nota per permintaan, jadi rentang dibelah dua bila penuh */
+async function nAll(a,b,dep){dep=dep||0;const r=await fetch(gq({nota:'1',dari:a,sampai:b,max:'2000'}));const L=await r.json();if(!Array.isArray(L))throw 0;
+ if(L.length<2000||a>=b||dep>12)return L;const d1=new Date(a+'T00:00:00'),d2=new Date(b+'T00:00:00'),m=new Date((d1.getTime()+d2.getTime())/2),f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),m1=f(m),m2=f(new Date(m.getTime()+864e5));
+ if(m1>=b)return L;const [x,y]=await Promise.all([nAll(a,m1,dep+1),nAll(m2,b,dep+1)]);return x.concat(y)}
 async function bkFetch(p){const r=await fetch(gq(p));const j=await r.json();if(j&&j.err)throw new Error(j.err);return j}
 async function bkSync(full){if(!U||BK.busy)return;BK.busy=true;BK.st='Menyalin data...';bkUi();
  try{const D=await bkLoad(),now=new Date(),rng=[];
   if(full||!D.since){for(let i=23;i>=0;i--){const a=new Date(now.getFullYear(),now.getMonth()-i,1),b=new Date(now.getFullYear(),now.getMonth()-i+1,0);rng.push([bkYmd(a),bkYmd(b)])}if(full){D.nota={};D.biaya={};D.lunas={};D.batal={}}}
   else{const a=new Date(now);a.setDate(a.getDate()-3);rng.push([bkYmd(a),bkYmd(now)])}
   for(const [a,b] of rng){
-   const nl=await bkFetch({nota:'1',dari:a,sampai:b,max:'2000'});nl.forEach(e=>{D.nota[e.no]={no:String(e.no),copy:e.copy||0,n:e.n}});
+   const nl=await nAll(a,b);nl.forEach(e=>{D.nota[e.no]={no:String(e.no),copy:e.copy||0,n:e.n}});
    (await bkFetch({biaya:'1',dari:a,sampai:b})).forEach(x=>{D.biaya[x.id]=x});
    (await bkFetch({lunas:'1',dari:a,sampai:b})).forEach(x=>{D.lunas[x.id]=x});
    (await bkFetch({batal:'1',dari:a,sampai:b})).forEach(x=>{D.batal[[x.tgl,x.jam,x.meja,x.item].join('|')]=x})}
@@ -8389,7 +8393,7 @@ function rptRender(){const el=$('#rptM');if(!el)return;const p=$('#rptP');if(p)p
  el.innerHTML=fm1+chips+`<div class="rpxg">${rpxC(Object.keys((A||{hari:{}}).hari).length>1?'📈 Tren penjualan &amp; biaya':'🕒 Penjualan per jam',trend,'w2')}${rpxC('💳 Jenis pembayaran',pay)}${rpxC('🍽 Jenis pembelian',jenis)}${rpxC('🏆 Menu terlaris · porsi',top)}${rpxC('💰 Menu terlaris · nominal',nom)}${rpxC('💸 Pengeluaran',bya)}${rpxC('🍽 Menu terlaris per jenis pembelian (porsi)',per,'w2')}</div>${A&&A.cut?'<p class="rpxe" style="color:#b03a2e">Data terlalu banyak dan dipotong. Persempit periode.</p>':''}`}
 function rptHarian(){rptRender()}
 async function rptT30(){const b=hari(),a=hariOff(-29);let N;RPT.H=null;rptT30Draw();
- try{if(!U)N=J('NT',[]);else{const r=await fetch(gq({nota:'1',dari:a,sampai:b}));N=await r.json();if(!Array.isArray(N))throw 0}}catch(e){if(RPT.on){RPT.H=false;rptT30Draw()}return}
+ try{if(!U)N=J('NT',[]);else{N=await nAll(a,b)}}catch(e){if(RPT.on){RPT.H=false;rptT30Draw()}return}
  if(!RPT.on)return;const H={};N.forEach(x=>{const d=noTgl(String(x.no));if(d<a||d>b)return;H[d]=(H[d]||0)+(+(x.n||{}).total||0)});RPT.H=H;rptT30Draw()}
 function rptT30Draw(){const el=$('#rptT');if(!el)return;const H=RPT.H,hd='<h4>📈 Penjualan 30 hari terakhir<span class="rpxlg"><i style="background:#1d6fd1"></i>Sabtu<i style="background:#d0312d"></i>Minggu</span></h4>';
  if(H===null){el.innerHTML=hd+'<span class="rpxsk" style="height:150px"></span>';return}

@@ -427,7 +427,7 @@ header.hadm b{font:700 20px 'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
 .bmg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bmg2 .bmf{margin-top:10px}
 .bmcard{background:#faf8fd;border:1px solid #ece6f5;border-radius:14px;padding:12px 14px;margin:12px 0}.bmct{font-weight:700;font-size:13px;color:#4a3d66;margin-bottom:8px}.bmct small{font-weight:400;color:var(--mut);margin-left:6px;font-size:11.5px}
 .bmsl{padding:8px 12px;margin:8px 0}.bmsl .bmct{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:0}.bmsl .bmct small{font-weight:400;color:#7a6f92;flex:1 1 auto;min-width:0}.bmsl .bmct .bmaddb{margin:0;flex:none;white-space:nowrap}.bmsl .bmu{margin:6px 0 0;gap:6px;flex-wrap:nowrap}.bmsl .bmu input{height:34px!important;padding:2px 8px!important;min-width:0}.bmsl .bmu .r{padding:4px 9px!important;flex:none}.bmaddb{margin-top:6px;padding:7px 12px!important;font-size:12.5px!important}
-.bmhist{margin-top:8px;background:#faf8fd;border:1px solid #ece6f5;border-radius:12px;padding:8px 12px;font-size:13px}.bmhist summary{cursor:pointer;font-weight:600;color:#4a3d66}.bmhist div{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin-top:6px}.bmhist span{color:var(--mut)}
+.bmhist{margin-top:8px;background:#faf8fd;border:1px solid #ece6f5;border-radius:12px;padding:8px 12px;font-size:13px}.bmhist summary{cursor:pointer;font-weight:600;color:#4a3d66}.bmhist div{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin-top:6px}.bmhist span{color:var(--mut)}.bmhist em{font-style:normal;color:#b45309;font-weight:600;margin:0 4px}.bmhist small{color:var(--mut);font-size:11.5px}.bmhist s{opacity:.6}
 .mbox.bmm{border-radius:20px;box-shadow:0 24px 60px rgba(40,20,70,.35);max-width:540px}.mbox.bmm.bmw2{max-width:720px}
 .mbox.bmm>h2{font-size:19px;padding-bottom:8px;border-bottom:1px solid #eee6f6;margin-bottom:10px}
 .mbox.bmm.bmed{padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:92vh}
@@ -7000,8 +7000,8 @@ async function bmStok(list){
  if(bmLocal()){const st=J('BST',{}),lg=J('BLG',{}),pn=J('BPN',{}),pbs={},pbl=[],t=hari(),jam=new Date().toTimeString().slice(0,5);let dirty=false;
   list.forEach(m=>{const b=bmB(m.id);if(!b||b.t==='o')return;const aw=st[b.id]==null,cur=st[b.id]||0,r=stokCalc_(cur,m.j,m.q);st[b.id]=r.nv;
    const e={t:jam,id:b.id,n:b.nama,d:b.d,j:m.j,q:r.dl,by:curId()};if(m.j==='opname'){e.sis=cur;e.fis=r.nv;if(aw)e.aw=1}
-   if(m.j==='beli'&&m.harga>0){e.h=m.harga;e.hu=m.hu||b.d;e.tot=Math.round(m.tot||0);const pu=m.harga/bomF_(b,e.hu),po=(Number(b.h)||0)/bomF_(b,b.hu),avg=cur>0&&po>0?(cur*po+r.dl*pu)/(cur+r.dl):pu,nh=Math.round(avg*bomF_(b,b.hu)*100)/100;if(nh!==Number(b.h)){b.hist=(b.hist||[]).concat([{t,h:Number(b.h)||0,hu:b.hu}]).slice(-20);b.h=nh;dirty=true}}
-   if(m.ket)e.ket=m.ket;if(m.bk)e.bk=m.bk;const tg=/^\d{4}-\d{2}-\d{2}$/.test(String(m.tgl||''))?m.tgl:t;if(m.j==='beli'){if(m.pbn){e.pb=m.pbn;pbl.push(m.pbn)}else{if(!pbs[tg]){const nn=(pn[tg]=(pn[tg]||0)+1);pbs[tg]='PB-'+tg.slice(2).replace(/-/g,'')+'-'+String(nn).padStart(3,'0');pbl.push(pbs[tg])}e.pb=pbs[tg]}}(lg[tg]=lg[tg]||[]).push(e)});localStorage.BPN=JSON.stringify(pn);BM.lastPb=pbl;
+   if(m.j==='beli'&&m.harga>0){e.h=m.harga;e.hu=m.hu||b.d;e.tot=Math.round(m.tot||0);const pu=m.harga/bomF_(b,e.hu),po=(Number(b.h)||0)/bomF_(b,b.hu),avg=cur>0&&po>0?(cur*po+r.dl*pu)/(cur+r.dl):pu,nh=Math.round(avg*bomF_(b,b.hu)*100)/100;m._a=nh;if(nh!==Number(b.h)){b.hist=(b.hist||[]).concat([{t,h:Number(b.h)||0,hu:b.hu}]).slice(-20);b.h=nh;dirty=true}}
+   if(m.ket)e.ket=m.ket;if(m.bk)e.bk=m.bk;const tg=/^\d{4}-\d{2}-\d{2}$/.test(String(m.tgl||''))?m.tgl:t;if(m.j==='beli'){if(m.pbn){e.pb=m.pbn;pbl.push(m.pbn)}else{if(!pbs[tg]){const nn=(pn[tg]=(pn[tg]||0)+1);pbs[tg]='PB-'+tg.slice(2).replace(/-/g,'')+'-'+String(nn).padStart(3,'0');pbl.push(pbs[tg])}e.pb=pbs[tg]}}if(m.j==='beli'&&e.h>0){b.lg=(b.lg||[]).concat([{t:tg,k:'b',h:e.h,hu:e.hu,a:m._a,pb:e.pb,c:t}]).slice(-40);dirty=true}(lg[tg]=lg[tg]||[]).push(e)});localStorage.BPN=JSON.stringify(pn);BM.lastPb=pbl;
   localStorage.BST=JSON.stringify(st);localStorage.BLG=JSON.stringify(lg);if(dirty)localStorage.BOM=JSON.stringify(BM.bom);BM.st=st;return true}
  const r=await post({action:'stokMut',list},true);let j=null;try{j=JSON.parse(r)}catch(e){}
  if(!j||j.err){alert('Gagal menyimpan stok'+(j&&j.err?' ('+j.err+')':'')+'. Pastikan internet aktif dan Worker terbaru sudah di-deploy.');return false}
@@ -7105,7 +7105,7 @@ function bmEdR0(){const e=BM.ed,o=e.t==='o',U_=bmUnits(e),I='type="text" inputmo
  ${e._new?'':`<label class="bmf">Harga berlaku sejak<small>Isi tanggal lalu bila harga sebenarnya sudah berubah lebih awal (hanya berlaku jika harga diubah)</small><input type="date" max="${hari()}" value="${esc(e._hd||hari())}" onchange="BM.ed._hd=this.value;bmHgT(this.value,'bmhgs_ed')"></label><label class="bmck" id="bmhgs_ed" style="display:${e._hd&&e._hd<hari()?'flex':'none'}"><input type="checkbox" ${e._hs===false?'':'checked'} onchange="BM.ed._hs=this.checked"> Sesuaikan HPP hari-hari yang sudah lewat</label>`}
  <label class="bmf">Stok minimum<small>peringatan jika stok ≤ nilai ini</small><div class="bmin"><input ${I} value="${bmV(e.min||'')}" oninput="bmFmt(this);BM.ed.min=bmP(this.value)"><i>${esc(e.d)||'satuan'}</i></div></label></div>`}
  <div class="bmsum" id="bmt_ed"></div>
- ${(e.hist||[]).length?`<details class="bmhist"><summary>Riwayat harga (${e.hist.length})</summary><div>${e.hist.slice().reverse().map(x=>`<span>${esc(x.t)}</span><b>${rp(x.h)} / ${esc(x.hu||e.d)}</b>`).join('')}</div></details>`:''}
+ ${bmHistHtml(e)}
  </div><div class="mt bmmf">${e._new?'':`<button class="r" onclick="bmDel('${e.id}')" style="margin-right:auto">🗑 Hapus</button>`}<button class="g" onclick="bmX()">Batal</button><button onclick="bmEdOk()">💾 Simpan</button></div></div>`;bmCostUpd('ed')}
 function bmEdD(v){v=v.trim();if(!v)return;const e=BM.ed;e.d=v;if(!(e.u||[]).some(x=>x.n===e.hu))e.hu=v;if(e.y&&!bmUnits(e).includes(e.y.u))e.y.u=v;setTimeout(bmEdR,0)}
 function bmFr(v){v=String(v==null?'':v);if(v.indexOf('/')>0){const p=v.split('/'),a=bmP(p[0]),b=bmP(p[1]);return a>0&&b>0?a/b:0}return bmP(v)}
@@ -7117,6 +7117,16 @@ function bmEdUd(i){const x=BM.ed.u[i];if(BM.ed.hu===x.n)BM.ed.hu=BM.ed.d;if(BM.e
 function bmHgDate(v){const t=hari();return /^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&v<t?v:t}
 function bmHgT(v,id){const el=document.getElementById(id);if(el)el.style.display=v&&v<hari()?'flex':'none'}
 /* ubah harga bahan b jadi h (per satuan hu) yang berlaku sejak tgl (< hari ini). Mengubah b.hist / b.h. Hasil: null bila tidak ada selisih, selain itu {dp: selisih harga per satuan dasar, from, to: tanggal perubahan berikutnya ('' = sampai sekarang)} */
+function bmLg(b,h,hu,t){const c=hari();b.lg=(b.lg||[]).concat([{t:t||c,k:'u',h:+h||0,hu:hu||b.hu,c,...(t&&t<c?{rd:c}:{})}]).slice(-40)}
+function bmHistHtml(e){const f=t=>{t=String(t||'');return /^\d{4}-\d{2}-\d{2}/.test(t)?t.slice(8,10)+'/'+t.slice(5,7)+'/'+t.slice(0,4):t},pr=(h,u)=>rp(h)+' / '+esc(u||e.d),R=[],hs=(e.hist||[]).filter(x=>x&&x.t),G=(e.lg||[]).filter(z=>z&&z.t),mc=G.reduce((a,z)=>(z.c&&z.c<a?z.c:a),'9999');
+ hs.forEach((x,i)=>{if(String(x.t)>=mc)return;const n=hs[i+1]||{h:e.h,hu:e.hu};R.push({t:String(x.t),q:i-1e6,a:f(x.t),b:`<b>${pr(n.h,n.hu)}</b> <small>harga berubah (sebelumnya ${pr(x.h,x.hu)})</small>`})});
+ G.forEach((z,i)=>{let b;const tag=z.k==='u'?'diubah manual'+(z.rd?' (dicatat '+f(z.rd)+')':''):'beli'+(z.pb?' '+esc(z.pb):'')+(z.a>0&&z.k==='b'?' · rata-rata '+rp(z.a)+' / '+esc(e.hu||e.d):'');
+  if(z.o)b=`${pr(z.o.h,z.o.hu)} <em>revisi ${f(z.rd)}</em> <b>${pr(z.h,z.hu)}</b> <small>${tag}</small>`;
+  else b=`<b>${z.x?'<s>'+pr(z.h,z.hu)+'</s>':pr(z.h,z.hu)}</b> <small>${tag}</small>`;
+  if(z.x)b+=` <small class="bmhx">· ${esc(z.x)}${z.rd?' '+f(z.rd):''}</small>`;
+  R.push({t:String(z.o?z.o.t:z.t),q:i,a:f(z.o?z.o.t:z.t),b})});
+ R.sort((a,c)=>a.t<c.t?1:a.t>c.t?-1:c.q-a.q);
+ return R.length?`<details class="bmhist"><summary>Riwayat harga (${R.length})</summary><div>${R.map(r=>`<span>${r.a}</span><span style="color:inherit">${r.b}</span>`).join('')}</div></details>`:''}
 function bmPrSet(b,h,hu,tgl){
  const H=(b.hist||[]).filter(x=>x&&x.t).map(x=>({...x})).sort((a,c)=>String(a.t).localeCompare(String(c.t)));
  const ix=H.findIndex(z=>String(z.t)>=tgl);
@@ -7149,7 +7159,7 @@ async function bmEdOk(){const e=BM.ed;e.nama=(e.nama||'').trim();if(!e.nama)retu
  if(old&&e.t!=='o'&&Number(old.h)!==Number(e.h)&&Number(old.h)>0){const t=bmHgDate(e._hd);
   if(t>=hari())e.hist=(old.hist||[]).concat([{t:hari(),h:Number(old.h)||0,hu:old.hu}]).slice(-20);
   else{const x={...e,h:Number(old.h)||0,hu:old.hu,hist:(old.hist||[]).map(z=>({...z}))},r=bmPrSet(x,Number(e.h),e.hu||old.hu,t);if(r){hn=x;if(r.dp&&r.to!==r.from)ch.push({id:e.id,dp:r.dp,from:r.from,to:r.to})}}
-  g=await bmHgGo(ch,e._hs!==false);if(!g.go)return;if(hn){e.hist=hn.hist;e.h=hn.h;e.hu=hn.hu}}
+  g=await bmHgGo(ch,e._hs!==false);if(!g.go)return;if(hn){e.hist=hn.hist;e.h=hn.h;e.hu=hn.hu}bmLg(e,Number(e.h),e.hu||old.hu,t<hari()?t:'')}
  const d0=e._d0,nw={...e};delete nw._new;delete nw._d0;delete nw._hd;delete nw._hs;if(!nw.no)nw.no=bmNext();
  if(d0&&d0!==e.d){const fix=l=>{if(l.b===e.id&&l.u===d0)l.u=e.d};BM.bom.bahan.forEach(b=>(b.r||[]).forEach(fix));for(const m in BM.bom.resep)BM.bom.resep[m].forEach(fix);}
  const i=BM.bom.bahan.findIndex(b=>b.id===e.id);if(i<0)BM.bom.bahan.push(nw);else BM.bom.bahan[i]=nw;
@@ -7201,8 +7211,8 @@ function bmSecHarga(){const L=BM.bom.bahan.filter(b=>b.t!=='o').sort((a,b)=>a.na
 function bmHq(id,v){if(v===''||v==null)delete BM.hq[id];else BM.hq[id]=bmP(v);const b=$('.bmbar button');if(b){const n=Object.keys(BM.hq).length;b.disabled=!n;b.textContent='💾 Simpan'+(n?' '+n+' perubahan':'')}}
 async function bmHargaOk(){let n=0;const t=bmHgDate(BM.hgd),snap=JSON.stringify(BM.bom),ch=[];
  for(const id in BM.hq){const b=bmB(id),h=BM.hq[id];if(!b||!(h>=0)||h===Number(b.h))continue;
-  if(t>=hari()){b.hist=(b.hist||[]).concat([{t:hari(),h:Number(b.h)||0,hu:b.hu}]).slice(-20);b.h=h;n++}
-  else{const r=bmPrSet(b,h,b.hu,t);if(r){n++;if(r.dp&&r.to!==r.from)ch.push({id,dp:r.dp,from:r.from,to:r.to})}}}
+  if(t>=hari()){b.hist=(b.hist||[]).concat([{t:hari(),h:Number(b.h)||0,hu:b.hu}]).slice(-20);b.h=h;n++;bmLg(b,h,b.hu,'')}
+  else{const r=bmPrSet(b,h,b.hu,t);if(r){n++;bmLg(b,h,b.hu,t);if(r.dp&&r.to!==r.from)ch.push({id,dp:r.dp,from:r.from,to:r.to})}}}
  if(!n){BM.hq={};bmRender();return}
  const g=await bmHgGo(ch,BM.hgs!==false);if(!g.go){BM.bom=JSON.parse(snap);return}
  BM.hq={};BM.hgd='';BM.hgs=true;bmSave().then(async ok=>{if(ok)toastOk(n+' harga diperbarui');bmRender();if(ok)await bmHgDone(ch,g)})}
@@ -7817,7 +7827,7 @@ function bmImpPrev(W,fn,opt){opt=opt||{};
    if(b.t==='o'){delete b.h;delete b.hu;b.r=b.r||[];if(c.yq>=0&&sv(r[c.yq])!==''){const q=bmNum(r[c.yq]);if(q>0)b.y={q,u:(c.yu>=0&&sv(r[c.yu]))||b.d};else warn.push('Hasil olahan "'+nm+'" harus > 0.')}if(!b.y)b.y={q:1,u:b.d}}
    else{delete b.r;delete b.y;
     if(c.hu>=0&&sv(r[c.hu]))b.hu=sv(r[c.hu]);if(!b.hu)b.hu=b.d;
-    if(c.h>=0&&sv(r[c.h])!==''){const h=bmNum(r[c.h]);if(h!==Number(b.h||0)){if(!isNew&&Number(b.h)>0){b.hist=(b.hist||[]).concat([{t:hari(),h:Number(b.h)||0,hu:b.hu}]).slice(-20);C.hg++}b.h=h}}
+    if(c.h>=0&&sv(r[c.h])!==''){const h=bmNum(r[c.h]);if(h!==Number(b.h||0)){if(!isNew&&Number(b.h)>0){b.hist=(b.hist||[]).concat([{t:hari(),h:Number(b.h)||0,hu:b.hu}]).slice(-20);C.hg++;bmLg(b,h,b.hu,'')}b.h=h}}
     if(c.m>=0&&sv(r[c.m])!=='')b.min=bmNum(r[c.m])}
    if(c.s>=0&&sv(r[c.s])!=='')b.s=Math.min(90,Math.max(0,bmNum(r[c.s])));
    if(b.t!=='o'&&!bmUnits(b).includes(b.hu)){warn.push('Satuan beli "'+b.hu+'" pada "'+nm+'" tidak dikenal, dipakai "'+b.d+'".');b.hu=b.d}

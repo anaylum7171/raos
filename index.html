@@ -422,6 +422,7 @@ header.hadm b{font:700 20px 'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
 .bmrh h3{font-size:18px;color:var(--tx)}
 .bmln{gap:8px}.bmalt{border-left:3px solid #e0a35a;background:#fffaf3;border-radius:0 10px 10px 0;padding:6px 8px;margin:-2px 0 8px 14px}.bmmx{color:#a8610f}
 .bmph .rowa b{font-size:15px}
+.bmsod{margin:6px 0 10px;border:1px solid var(--bd,#dfe3e8);border-radius:12px;padding:8px 12px;background:var(--cd,#fff)}.bmsor{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:7px 0;border-top:1px solid var(--bd,#eceff3);font-size:13px}.bmsor:first-of-type{border-top:0}.bmsor b{min-width:132px;letter-spacing:.3px}.bmsor button{margin-left:auto}.bmjam{display:flex;align-items:center;gap:6px}.bmjam select{width:auto;min-width:68px}.bmjam small{opacity:.6}.bmsok{cursor:pointer;padding:12px 6px;border-radius:8px}.bmsok:hover{background:rgba(120,90,180,.08)}.bmsoa{margin-left:auto;font-size:20px;opacity:.5}.bmsom{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.bmsom span{display:flex;flex-direction:column;gap:2px}.bmsom small{opacity:.65}
 .bm .bmtabs{margin-bottom:12px}
 .bmf{display:block;font-weight:600;font-size:12.5px;color:#4a3d66;margin:10px 0 0}.bmf small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;margin:1px 0 4px}.bmf input:not([type=checkbox]),.bmf select{display:block;width:100%;margin-top:3px}
 .bmg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bmg2 .bmf{margin-top:10px}
@@ -2847,7 +2848,7 @@ function neRender(){const n=ne.n;mdlEl().classList.add('xtop');
  mdlEl().innerHTML=`<div class="mbox xed"><h2>✏ Edit Nota ${esc(ne.no)}</h2><p class="leg" style="padding:0 0 6px">Perubahan langsung disimpan ke database (Nota &amp; Riwayat). Data awal diarsipkan 3 bulan.</p>
  <label class="xl">Meja / pembeli</label>${mpHtml('nej',n.lbl||'',(v,k)=>{const o=isOnl(ne.n.lbl);ne.n.lbl=v;if(k==='sel'&&o!==isOnl(v))neRender()})}
  <label class="xl">Item <small>(nama · qty · harga satuan)</small></label>
- ${n.items.map((it,x)=>it.pkn?'':`<div class="xr"><input value="${esc(it.nama||'')}" oninput="ne.n.items[${x}].nama=this.value" style="flex:1" placeholder="Nama item"><input inputmode="numeric" value="${it.qty}" oninput="ne.n.items[${x}].qty=+this.value.replace(/[^0-9]/g,'')||0;neSum()" style="width:54px;text-align:center"><input inputmode="numeric" value="${it.harga}" oninput="ne.n.items[${x}].harga=+this.value.replace(/[^0-9-]/g,'')||0;neSum()" style="width:96px;text-align:right"><button class="r xb2" onclick="neRm(${x})" title="Hapus item">✕</button></div>`).join('')}
+ ${n.items.map((it,x)=>it.pkn?'':`<div class="xr"><input value="${esc(it.nama||'')}" oninput="ne.n.items[${x}].nama=this.value" style="flex:1" placeholder="Nama item"><input inputmode="numeric" value="${it.qty}" oninput="neQty(${x},+this.value.replace(/[^0-9]/g,'')||0)" style="width:54px;text-align:center"><input inputmode="numeric" value="${it.harga}" oninput="ne.n.items[${x}].harga=+this.value.replace(/[^0-9-]/g,'')||0;neSum()" style="width:96px;text-align:right"><button class="r xb2" onclick="neRm(${x})" title="Hapus item">✕</button></div>`).join('')}
  <div class="nea"><input id="nes" placeholder="＋ Cari atau pilih menu..." autocomplete="off" oninput="neQ(this)" onfocus="neQ(this)" onblur="setTimeout(pkHide,150)" onkeydown="neKey(event)"><button type="button" class="g" onmousedown="event.preventDefault()" onclick="const e=$('#nes');e.focus();neQ(e,1)" title="Tampilkan semua menu">▾</button></div>
  <label class="xl">Diskon total</label><div class="xr"><select onchange="ne.dtT=this.value;neSum()"><option value="%" ${ne.dtT=='%'?'selected':''}>%</option><option value="Rp" ${ne.dtT=='Rp'?'selected':''}>Rp</option></select><input inputmode="decimal" value="${esc(ne.dtV)}" placeholder="0" oninput="ne.dtV=this.value;neSum()" style="flex:1"></div>
  <label class="xl">Pembulatan (Rp)</label><input inputmode="numeric" value="${n.rb||0}" oninput="ne.n.rb=+this.value.replace(/[^0-9]/g,'')||0;neSum()" style="width:100%">
@@ -2858,9 +2859,10 @@ function neRender(){const n=ne.n;mdlEl().classList.add('xtop');
  <div class="sep"></div><div id="nesum"></div>
  <div class="mt"><button class="g" onclick="neBatal()">Batal</button><button onclick="neSave()">💾 Simpan perubahan</button></div></div>`;neSum()}
 function neBatal(){const b=ne&&ne.back;ne=null;b?b():tutupPay()}
+function neQty(x,v){const it=ne.n.items[x],o=+it.qty||0;if(it.kat==='paket'&&o>0&&v>0&&v!==o)ne.n.items.forEach(c=>{if(c.pkn===it.nama&&String(c.id).startsWith('p'+it.id+'_')&&(c.n||'')===(it.n||''))c.qty=Math.round((+c.qty||0)/o*v*1000)/1000});it.qty=v;neSum()}
 function neRm(x){const n=ne.n,it=n.items[x];n.items=n.items.filter((c,j)=>j!==x&&!(it.kat==='paket'&&c.pkn===it.nama&&String(c.id).startsWith('p'+it.id+'_')));neRender()}
 function neTier(){let best=null,bl=0;try{(M||[]).forEach(x=>{const l=lbl(x.id);if(l&&String(ne.n.lbl||'').startsWith(l)&&l.length>bl){best=x;bl=l.length}});return best?tierOfM(best):1}catch(e){return 1}}
-function neList(q){q=(q||'').trim().toLowerCase();return MENU.filter(m=>m.kat!=='paket'&&!m.off&&(!q||m.nama.toLowerCase().includes(q)||(tipeOf(m)||'').toLowerCase().includes(q))).slice(0,80)}
+function neList(q){q=(q||'').trim().toLowerCase();return MENU.filter(m=>!m.off&&(!q||m.nama.toLowerCase().includes(q)||(tipeOf(m)||'').toLowerCase().includes(q))).slice(0,500)}
 function neQ(el,all){pkHide();const q=all?'':el.value,L=neList(q);ne.ql=L;ne.qi=0;const t=neTier();
  const d=document.createElement('div');d.id='pkd';d.className='pkd ned';const r=el.getBoundingClientRect();d.style.left=r.left+'px';d.style.top=(r.bottom+2)+'px';d.style.width=Math.max(300,r.width)+'px';d.style.maxHeight=Math.max(160,innerHeight-r.bottom-16)+'px';
  d.innerHTML=L.length?L.map((m,i)=>`<div class="${i?'':'on'}" data-i="${i}" onmousedown="event.preventDefault();neAddM(${m.id})"><span>${esc(m.nama)} <small>${esc(tipeOf(m)||'')}</small></span><b>${rp(hg(m,t))}</b></div>`).join(''):'<div style="color:#888;cursor:default">Tidak ada menu yang cocok</div>';
@@ -2868,12 +2870,18 @@ function neQ(el,all){pkHide();const q=all?'':el.value,L=neList(q);ne.ql=L;ne.qi=
 function neKey(e){const d=$('#pkd');if(!d||!ne.ql)return;const n=ne.ql.length;if(!n)return;
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ne.qi=(ne.qi+(e.key==='ArrowDown'?1:n-1))%n;d.querySelectorAll('div[data-i]').forEach((x,i)=>x.classList.toggle('on',i===ne.qi));const a=d.querySelector('.on');a&&a.scrollIntoView({block:'nearest'})}
  else if(e.key==='Enter'){e.preventDefault();const m=ne.ql[ne.qi];if(m)neAddM(m.id)}else if(e.key==='Escape')pkHide()}
-function neAddM(id){const m=MENU.find(x=>x.id==id);if(!m)return;pkHide();const sc=document.querySelector('.xed'),y=sc?sc.scrollTop:0,ex=ne.n.items.find(i=>!i.pkn&&i.id==m.id&&!(i.n||''));
- if(ex)ex.qty=(+ex.qty||0)+1;else ne.n.items.push({id:+m.id,nama:m.nama,harga:hg(m,neTier()),kat:m.kat,qty:1,p:1,n:''});
+function neKids(m,g,waktu){const out=[];isiOf(m).forEach((c,j)=>{{const oo=(g.pk&&pkCh(c)&&g.pk[j]!=null)?pkCh(c).find(o=>pkK(o)==g.pk[j]):null;if(oo&&oo.b!=null)c={...c,b:oo.b,nama:oo.nama,u:oo.u,kat:oo.kat||'dapur',qty:c.qty*pkQ_(oo),id:undefined,ch:undefined}}const cid=(g.pk&&pkCh(c)&&g.pk[j]!=null)?(pkCh(c).find(o=>pkK(o)==g.pk[j])||{}).id:c.id,x=cid!=null?MENU.find(y=>y.id==cid):null,nm=x?x.nama:(c.b!=null?c.nama+' '+c.qty+(c.u?' '+c.u:''):c.nama),kt=x?x.kat:c.kat;
+  if(!nm||(kt!=='dapur'&&kt!=='bar'))return;
+  out.push({id:'p'+m.id+'_'+(c.b!=null?c.b:(x?x.id:'c'+j)),nama:nm,harga:0,kat:kt,qty:c.b!=null?g.q:c.qty*g.q,p:1,n:g.nn||'',t:waktu,pkn:m.nama,...(c.b!=null?{bh:{b:c.b,u:c.u||'',q:+c.qty||1}}:{})})});return out}
+function neAddM(id){const m=MENU.find(x=>x.id==id);if(!m)return;pkHide();const sc=document.querySelector('.xed'),y=sc?sc.scrollTop:0,ex=ne.n.items.find(i=>!i.pkn&&i.id==m.id&&(m.kat==='paket'?true:!(i.n||'')));
+ if(m.kat==='paket'){const pk=hasPil(m)?pkNorm(m,null):null,tg=pk?pkTag(m,pk):'',wk=new Date().toISOString();
+  if(ex){const q0=+ex.qty||1;ex.qty=q0+1;ne.n.items.forEach(c=>{if(c.pkn===ex.nama&&String(c.id).startsWith('p'+ex.id+'_')&&(c.n||'')===(ex.n||''))c.qty=Math.round((+c.qty||0)/q0*(q0+1)*1000)/1000})}
+  else{ne.n.items.push({id:+m.id,nama:m.nama,harga:hg(m,neTier()),kat:'paket',qty:1,p:1,n:tg,t:wk});neKids(m,{q:1,pk,nn:tg,n:''},wk).forEach(k=>ne.n.items.push(k))}}
+ else if(ex)ex.qty=(+ex.qty||0)+1;else ne.n.items.push({id:+m.id,nama:m.nama,harga:hg(m,neTier()),kat:m.kat,qty:1,p:1,n:''});
  neRender();const sc2=document.querySelector('.xed');if(sc2)sc2.scrollTop=y;const e=$('#nes');if(e){e.focus();e.scrollIntoView({block:'nearest'})}}
 function neLAdd(){ne.n.lines.push({metode:MET()[0]||'Cash',jumlah:0,ket:''});neRender()}
 function neLRm(x){ne.n.lines.splice(x,1);neRender()}
-async function neSave(){const n=ne.n;n.items=n.items.filter(i=>i.pkn||(+i.qty>0&&String(i.nama||'').trim()));
+async function neSave(){const n=ne.n;n.items=n.items.filter(i=>i.pkn||(+i.qty>0&&String(i.nama||'').trim()));n.items=n.items.filter(c=>!c.pkn||n.items.some(i=>i.kat==='paket'&&i.nama===c.pkn&&String(c.id).startsWith('p'+i.id+'_')));
  if(!n.items.some(i=>i.kat!=='diskon'&&!i.pkn))return alert('Nota harus punya minimal 1 item');
  if(!String(n.lbl||'').trim())return alert('Isi meja / pembeli');
  const c=neCalc();if(c.total<0)return alert('Total tidak boleh negatif');if(!n.lines.length)return alert('Isi pembayaran');if(c.sum-c.kb<c.total)return alert('Pembayaran kurang dari total');
@@ -7041,15 +7049,15 @@ async function bmSave0(){
  const r=await post({action:'bomSet',bom:BM.bom},true);let j=null;try{j=JSON.parse(r)}catch(e){}
  if(!j||j.err){alert('Gagal menyimpan'+(j&&j.err?' ('+j.err+')':'')+'. Pastikan internet aktif dan Worker terbaru sudah di-deploy.');return false}return true}
 async function bmStok(list){
- if(bmLocal()){const st=J('BST',{}),lg=J('BLG',{}),pn=J('BPN',{}),pbs={},pbl=[],t=hari(),jam=new Date().toTimeString().slice(0,5);let dirty=false;
-  list.forEach(m=>{const b=bmB(m.id);if(!b||b.t==='o')return;const aw=st[b.id]==null,cur=st[b.id]||0,r=stokCalc_(cur,m.j,m.q);st[b.id]=r.nv;
-   const e={t:jam,id:b.id,n:b.nama,d:b.d,j:m.j,q:r.dl,by:curId()};if(m.j==='opname'){e.sis=cur;e.fis=r.nv;if(aw)e.aw=1}
+ if(bmLocal()){const st=J('BST',{}),lg=J('BLG',{}),pn=J('BPN',{}),pbs={},pbl=[],sos={},sol=[],t=hari(),jam=new Date().toTimeString().slice(0,5);let dirty=false;
+  list.forEach(m=>{const b=bmB(m.id);if(!b||b.t==='o')return;const aw=st[b.id]==null,cur=st[b.id]||0;let r=stokCalc_(cur,m.j,m.q),sisB=null;if(m.j==='opname'&&m.tgl&&m.tgl<t){if(m.q<0)return;sisB=Math.round((cur-bmStAtL(b.id,m.tgl))*1000)/1000;const d0=Math.round((m.q-sisB)*1000)/1000;r={dl:d0,nv:Math.round((cur+d0)*1000)/1000}}st[b.id]=r.nv;
+   const e={t:m.j==='opname'&&/^\d{2}:\d{2}$/.test(m.jam||'')?m.jam:jam,id:b.id,n:b.nama,d:b.d,j:m.j,q:r.dl,by:curId()};if(m.j==='opname'){e.ct=t+' '+new Date().toTimeString().slice(0,5);if(sisB!=null){e.sis=sisB;e.fis=m.q;e.mu=1}else{e.sis=cur;e.fis=r.nv;if(aw)e.aw=1}}
    if(m.j==='beli'&&m.harga>0){e.h=m.harga;e.hu=m.hu||b.d;e.tot=Math.round(m.tot||0);const pu=m.harga/bomF_(b,e.hu),po=(Number(b.h)||0)/bomF_(b,b.hu),avg=cur>0&&po>0?(cur*po+r.dl*pu)/(cur+r.dl):pu,nh=Math.round(avg*bomF_(b,b.hu)*100)/100;m._a=nh;if(nh!==Number(b.h)){b.hist=(b.hist||[]).concat([{t,h:Number(b.h)||0,hu:b.hu}]).slice(-20);b.h=nh;dirty=true}}
-   if(m.ket)e.ket=m.ket;if(m.bk)e.bk=m.bk;const tg=/^\d{4}-\d{2}-\d{2}$/.test(String(m.tgl||''))?m.tgl:t;if(m.j==='beli'){if(m.pbn){e.pb=m.pbn;pbl.push(m.pbn)}else{if(!pbs[tg]){const nn=(pn[tg]=(pn[tg]||0)+1);pbs[tg]='PB-'+tg.slice(2).replace(/-/g,'')+'-'+String(nn).padStart(3,'0');pbl.push(pbs[tg])}e.pb=pbs[tg]}}if(m.j==='beli'&&e.h>0){b.lg=(b.lg||[]).concat([{t:tg,k:'b',h:e.h,hu:e.hu,a:m._a,pb:e.pb,c:t}]).slice(-40);dirty=true}(lg[tg]=lg[tg]||[]).push(e)});localStorage.BPN=JSON.stringify(pn);BM.lastPb=pbl;
+   if(m.ket)e.ket=m.ket;if(m.bk)e.bk=m.bk;const tg=/^\d{4}-\d{2}-\d{2}$/.test(String(m.tgl||''))?m.tgl:t;if(m.j==='opname'){if(!sos[tg]){const nn=(pn['S'+tg]=(pn['S'+tg]||0)+1);sos[tg]='SO-'+tg.slice(2).replace(/-/g,'')+'-'+String(nn).padStart(3,'0');sol.push(sos[tg])}e.so=sos[tg]}if(m.j==='beli'){if(m.pbn){e.pb=m.pbn;pbl.push(m.pbn)}else{if(!pbs[tg]){const nn=(pn[tg]=(pn[tg]||0)+1);pbs[tg]='PB-'+tg.slice(2).replace(/-/g,'')+'-'+String(nn).padStart(3,'0');pbl.push(pbs[tg])}e.pb=pbs[tg]}}if(m.j==='beli'&&e.h>0){b.lg=(b.lg||[]).concat([{t:tg,k:'b',h:e.h,hu:e.hu,a:m._a,pb:e.pb,c:t}]).slice(-40);dirty=true}(lg[tg]=lg[tg]||[]).push(e)});localStorage.BPN=JSON.stringify(pn);BM.lastPb=pbl;BM.lastSo=sol;
   localStorage.BST=JSON.stringify(st);localStorage.BLG=JSON.stringify(lg);if(dirty)localStorage.BOM=JSON.stringify(BM.bom);BM.st=st;return true}
  const r=await post({action:'stokMut',list},true);let j=null;try{j=JSON.parse(r)}catch(e){}
  if(!j||j.err){alert('Gagal menyimpan stok'+(j&&j.err?' ('+j.err+')':'')+'. Pastikan internet aktif dan Worker terbaru sudah di-deploy.');return false}
- BM.lastPb=j.pb||[];await bmLoad();return true}
+ BM.lastPb=j.pb||[];BM.lastSo=j.so||[];await bmLoad();return true}
 function bomPayLocal(nota){try{const B=J('BOM',null);if(!B||!B.resep||!Object.keys(B.resep).length)return;const st=J('BST',{}),tm={};MENU.forEach(m=>tm[String(m.id)]=tipeOf(m));const bu=bomItems_(B,nota.items,st,areaBgL(nota.lbl),tm);if(bu.hpp)nota.hpp=bu.hpp;
  const us=J('BUS',{}),hp=J('BHP',{}),t=hari();us[t]=us[t]||{};
  for(const id in bu.use){st[id]=Math.round(((st[id]||0)-bu.use[id])*1000)/1000;us[t][id]=Math.round(((us[t][id]||0)+bu.use[id])*1000)/1000}
@@ -7519,7 +7527,7 @@ function bmMenuCycle(mid,L){const go=(id,ls,dep)=>{if(dep>6)return true;return (
 function bmRDel(){if(!confirm('Hapus resep menu ini?'))return;delete BM.bom.resep[BM.rid];if(BM.bom.vr){delete BM.bom.vr[BM.rid];if(!Object.keys(BM.bom.vr).length)delete BM.bom.vr}BM.rd.V=[];if(BM.bom.cn){delete BM.bom.cn[BM.rid];if(!Object.keys(BM.bom.cn).length)delete BM.bom.cn}BM.rd.C='';if(BM.bom.hs){delete BM.bom.hs[BM.rid];if(!Object.keys(BM.bom.hs).length)delete BM.bom.hs}BM.rd.N=1;BM.rd.L=[];bmSave().then(ok=>{if(ok)bmRender();bmCostUpd('rd')})}
 /* --- Stok --- */
 function bmSecStok(){const q=BM.q.toLowerCase(),RAW=BM.bom.bahan.filter(b=>b.t!=='o'),low=bmLow().length,cnt={ok:0,menipis:0,habis:0,belum:0};RAW.forEach(b=>cnt[bmStat(b)]++);
- return `<div class="rowa bmbar" style="flex-wrap:wrap"><button class="b" onclick="bmSF('opname')">📋 Stok opname</button><span class="bmsp"></span>${bmXB('stok')}</div>
+ return `<div class="rowa bmbar" style="flex-wrap:wrap"><button class="b" onclick="bmSF('opname')">📋 Stok opname</button><button class="g" onclick="bmOpHist()">🕘 Riwayat opname</button><span class="bmsp"></span>${bmXB('stok')}</div>
  <div class="bmks"><span class="g1"><small>Total bahan</small><b>${RAW.length}</b></span><span class="g2"><small>Stok aman</small><b>${cnt.ok}</b></span><span class="g3"><small>Menipis</small><b>${cnt.menipis}</b></span><span class="g4"><small>Habis</small><b>${cnt.habis}</b></span><span class="g5"><small>Belum ada stok</small><b>${cnt.belum}</b></span></div>
  <div class="rowa bmbar"><input id="bmq" placeholder="Cari bahan..." value="${esc(BM.q)}" oninput="BM.q=this.value;bmKeep('bmq')"><button class="g bmsr ${BM.lowOnly?'on':''}" onclick="BM.lowOnly=!BM.lowOnly;bmRender()">⚠ Hanya menipis${low?' ('+low+')':''}</button></div>
  <div id="bmtb_stok">${bmTblHtml('stok')}</div>
@@ -7534,7 +7542,7 @@ function bmSFBody(S){const j=S.j,all=BM.bom.bahan.filter(b=>b.t!=='o').sort((a,b
  if(j==='buang')return bmKrBody(S,all);
  return `<p class="bmhint">${j==='opname'?'Isi jumlah hasil hitung fisik. Baris yang dikosongkan tidak diubah.':j==='beli'?'Harga bahan dihitung rata-rata tertimbang antara sisa stok dan pembelian ini (riwayat harga tercatat).':S.jn==='k'?'Bahan diambil dari stok untuk makan karyawan. Stok dikurangi dan nilainya masuk Laba Rugi sebagai beban Makan karyawan, terpisah dari HPP dan bahan terbuang.':'Stok dikurangi dan tercatat di laporan.'}</p>
  ${j==='opname'?`<div class="sfq"><input id="bmsfq" class="bmcb" list="bmdl_sf" placeholder="🔍 Cari bahan…" autocomplete="off" onfocus="this.select()" oninput="bmSFq(this.value,0)" onchange="bmSFq(this.value,1)"><button class="g" onclick="$('#bmsfq').value='';bmSFq('',0)">Semua</button><small id="bmsfc"></small></div>`:''}<div class="bml">${bmDl('bmdl_sf',all.map(x=>x.nama))}${S.rows.map((r,i)=>{const b=bmB(r.id);return `<div class="bmlw" data-n="${esc(b?b.nama.toLowerCase():'')}"><div class="rowa bmln"><i class="bmli">${i+1}</i>${j==='opname'?`<span class="bmsb"><b>${esc(b.nama)}</b><small> · sistem: ${BM.st[b.id]==null?'—':bmQty(b,BM.st[b.id])}</small></span>`:`<input class="bmcb" list="bmdl_sf" value="${b?esc(b.nama):''}" placeholder="ketik untuk cari bahan…" onfocus="this.select()" onchange="bmSFn(${i},this.value)">`}<input type="text" inputmode="decimal" autocomplete="off" placeholder="jumlah" value="${bmV(r.q)}" style="width:84px" oninput="bmFmt(this);BM.sf.rows[${i}].q=bmPe(this.value);bmSFt()"><select style="width:74px" onchange="BM.sf.rows[${i}].u=this.value;bmSFp(${i});bmSFt()">${(b?bmUnits(b):[]).map(u=>`<option ${r.u===u?'selected':''}>${esc(u)}</option>`).join('')}</select>${j==='beli'?`<input type="text" inputmode="decimal" autocomplete="off" placeholder="harga/satuan" id="bmsh${i}" value="${bmV(r.h)}" style="width:132px" oninput="bmFmt(this);BM.sf.rows[${i}].h=bmPe(this.value);bmSFt()">`:''}${j==='buang'?`<input placeholder="alasan" value="${esc(r.ket)}" style="width:110px" oninput="BM.sf.rows[${i}].ket=this.value">`:''}${j==='opname'?'':`<button class="r" title="Hapus baris" onclick="BM.sf.rows.splice(${i},1);bmSFR()">✕</button>`}</div></div>`}).join('')}${j==='opname'?'':'<button class="g bmaddl" onclick="BM.sf.rows.push({id:\'\',q:\'\',u:\'\',h:\'\',ket:\'\'});bmSFR()">＋ Tambah baris</button>'}</div>
- <div class="bmsum" id="bmsft"></div><label class="bmf">Catatan (opsional)<input id="bmsfk" placeholder="${j==='buang'?(S.jn==='k'?'mis. makan siang shift pagi':'mis. freezer mati semalam'):'mis. belanja pasar pagi'}" oninput="BM.sf.ket=this.value" value="${esc(S.ket||'')}"></label>`}
+ ${j==='opname'?`<div class="bmg2"><label class="bmf">Tanggal opname <span style="color:#c0392b">*</span><input type="date" id="bmsfd" max="${hari()}" value="${esc(S.tgl||'')}" onchange="BM.sf.tgl=this.value;bmSFd()" oninput="BM.sf.tgl=this.value;bmSFd()"></label><label class="bmf">Jam opname <span style="color:#c0392b">*</span><span id="bmsfj">${bmJam('sf',S.jam||'')}</span></label></div><p class="bmhint" id="bmsfdh" style="display:${S.tgl&&S.tgl<hari()?'block':'none'}">Opname mundur: stok sistem dihitung pada akhir tanggal tersebut. Selisih fisik vs sistem ikut menggeser stok saat ini.</p>`:''}<div class="bmsum" id="bmsft"></div><label class="bmf">Catatan (opsional)<input id="bmsfk" placeholder="${j==='buang'?(S.jn==='k'?'mis. makan siang shift pagi':'mis. freezer mati semalam'):'mis. belanja pasar pagi'}" oninput="BM.sf.ket=this.value" value="${esc(S.ket||'')}"></label>`}
 
 function bmKrBody(S,all){const K=S.jn==='k',opt=(v,ic,t,sub)=>`<button type="button" class="krjb ${v==='k'?'krjk':'krjt2'}${(K?'k':'t')===v?' on':''}" onclick="BM.sf.jn='${v}';bmSFR()"><span class="krji">${ic}</span><span class="krjt"><b>${t}</b><small>${sub}</small></span><i class="krjc">✓</i></button>`;
  return `<div class="krj">${opt('t','🗑','Terbuang / rusak','Basi, rusak, atau tumpah')}${opt('k','🍚','Makan karyawan','Dipakai untuk makan staf')}</div>
@@ -7558,13 +7566,42 @@ function bmSFn(i,txt){const v=bmFind(txt,{raw:1});if(!v&&String(txt).trim())aler
 function bmSFb(i,v){const r=BM.sf.rows[i],b=bmB(v);r.id=v;r.u=b?b.d:'';r.h='';bmSFp(i,true);bmSFR()}
 function bmSFp(i,noRender){const r=BM.sf.rows[i],b=bmB(r.id);if(!b||BM.sf.j!=='beli')return;r.h=b.h>0?Math.round(bmPd(b)*bomF_(b,r.u)*100)/100:'';if(!noRender){const e=$('#bmsh'+i);if(e)e.value=bmV(r.h)}}
 function bmSFt(){const S=BM.sf,e=$('#bmsft');if(!e)return;if(S.j==='buang')return bmKrT(S,e);if(S.j!=='beli')return;let t=0;S.rows.forEach(r=>{t+=(+r.q||0)*(+r.h||0)});e.innerHTML=t?`Total belanja: <b>${rp(Math.round(t))}</b>`:''}
+function bmOpHist(){const e=document.querySelector('.bmph');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function bmSoDocs(src){const M={};(src||BM.ph.rows||[]).forEach(e=>{if(e.j!=='opname')return;const so=e.so||'T:'+(e.t||''),k=so+'|'+e.tgl,g=M[k]=M[k]||{k,so,lg:!e.so,tgl:e.tgl,jam:e.t||'',ct:e.ct||'',n:0,v:0,by:e.by||'',aw:0,rows:[]};g.n++;g.aw+=e.aw?1:0;g.v+=e.aw?0:(e.q*bmPPrice(e));g.rows.push(e)});return Object.values(M).sort((a,b)=>(b.tgl+b.jam+b.so).localeCompare(a.tgl+a.jam+a.so))}
+const bmSoNm=g=>g.lg?'Opname '+esc(g.so.slice(2)):esc(g.so);
+function bmSoList(L,tot){const D=bmSoDocs(L);BM.soD=D;
+ return `<div class="leg" style="padding:2px 0">${D.length} dokumen opname · ${L.length} baris · total nilai selisih <b>${rp(Math.round(tot))}</b> · klik dokumen untuk melihat rincian</div><div class="bmsod">${D.map((g,i)=>`<div class="bmsor bmsok" onclick="bmSoOpen(${i})"><b>${bmSoNm(g)}${g.lg?' <small>(tanpa nomor)</small>':''}</b><span>${tglF(g.tgl)} ${esc(g.jam)}</span><span>${g.n} bahan</span><span class="${g.v<0?'bad':''}">${g.aw==g.n?'stok awal':'selisih '+rp(Math.round(g.v))}</span><span class="bmsoa">›</span></div>`).join('')}</div>`}
+function bmSoOpen(i){const g=typeof i==='number'?BM.soD[i]:(BM.soD||[]).find(x=>x.k===i);if(!g)return;BM.soK=g.k;
+ const hd=['Tanggal','Bahan','Sistem → Fisik','Selisih','Nilai selisih'],A=can('S');
+ mdlEl().innerHTML=`<div class="mbox bmm bmw2"><div class="bmmh"><span class="bmmi">${SI.stok||''}</span><div><h2>${bmSoNm(g)}</h2><small>${g.lg?'Opname lama (tanpa nomor dokumen)':'Dokumen stok opname'}</small></div><button class="bmcl" onclick="BM.soK=null;bmX()">✕</button></div>
+ <div class="bmmb"><div class="bmsom"><span><small>Tanggal opname</small><b>${tglF(g.tgl)}</b></span><span><small>Jam opname</small><b>${esc(g.jam||'—')}</b></span><span><small>Diinput pada</small><b>${g.ct?tglF(g.ct.slice(0,10))+' '+esc(g.ct.slice(11)):'tidak tercatat'}</b></span><span><small>Oleh</small><b>${esc(g.by||'—')}</b></span><span><small>Jumlah bahan</small><b>${g.n}</b></span><span><small>Nilai selisih</small><b class="${g.v<0?'bad':''}">${g.aw==g.n?'stok awal':rp(Math.round(g.v))}</b></span></div>
+ <div class="bmt" style="margin-top:10px"><div class="bmr bmh bmpl${A?' bmpa':''}">${hd.map(x=>`<span>${x}</span>`).join('')}${A?'<span class="bmac">Aksi</span>':''}</div>${g.rows.map(e=>`<div class="bmr bmpl${A?' bmpa':''}">${bmPCells(e).map(x=>`<span>${x}</span>`).join('')}</div>`).join('')}</div></div>
+ <div class="mt bmmf">${A?`<button class="g" onclick="bmSoEd('${esc(g.so)}','${g.tgl}','${esc(g.jam)}')">📅 Ubah tanggal / jam</button>`:''}<span class="bmsp"></span><button onclick="BM.soK=null;bmX()">Tutup</button></div></div>`}
+const bmJO={sf:['sf','jam'],pe:['pe','jam'],so:['so','nj']};
+function bmJamSet(t,part,v){const [o,k]=bmJO[t],O=BM[o];O[k+part]=v;const h=O[k+'H'],m=O[k+'M'];O[k]=h&&m?h+':'+m:''}
+function bmJam(t,v){const [o,k]=bmJO[t],O=BM[o]||{},ok=/^\d{2}:\d{2}$/.test(v||''),h=ok?v.slice(0,2):'',m=ok?v.slice(3):'',P=n=>String(n).padStart(2,'0'),op=(max,cur)=>`<option value="">--</option>`+Array.from({length:max},(_,i)=>`<option ${P(i)===cur?'selected':''}>${P(i)}</option>`).join('');
+ if(ok){O[k+'H']=h;O[k+'M']=m}
+ return `<span class="bmjam"><select aria-label="Jam (00-23)" onchange="bmJamSet('${t}','H',this.value)">${op(24,h)}</select><b>:</b><select aria-label="Menit" onchange="bmJamSet('${t}','M',this.value)">${op(60,m)}</select><small>24 jam</small></span>`}
+function bmSoBack(){if(BM.ph.j==='opname'&&BM.soK&&BM.soD&&BM.soD.some(x=>x.k===BM.soK))bmSoOpen(BM.soK);else BM.soK=null}
+function bmSoEd(so,tg,jm){BM.so={so,tgl:tg,n:tg,jam:jm||'',nj:/^\d{2}:\d{2}$/.test(jm||'')?jm:''};mdlEl().innerHTML=`<div class="mbox bmm bmed"><div class="bmmh"><span class="bmmi">${SI.stok||''}</span><div><h2>Ubah tanggal / jam opname</h2><small>${esc(so.startsWith('T:')?'Opname jam '+so.slice(2):so)} · tanggal sekarang ${tglF(tg)}</small></div><button class="bmcl" onclick="bmX()">✕</button></div>
+ <div class="bmmb"><div class="bmg2"><label class="bmf">Tanggal opname baru<input type="date" max="${hari()}" value="${esc(tg)}" onchange="BM.so.n=this.value"></label><label class="bmf">Jam opname baru<span>${bmJam('so',BM.so.nj)}</span></label></div><p class="bmhint" style="background:#fff8e6;border-color:#f1dc9a;color:#7a5b20">Jika tanggal diganti, semua baris dokumen ini pindah ke tanggal baru. Jam baru berlaku untuk semua baris. Stok sistem tiap bahan dihitung ulang pada tanggal tersebut, dan stok saat ini ikut menyesuaikan. Nomor dokumen (jika ada) tidak berubah.</p></div>
+ <div class="mt bmmf"><button class="g" onclick="bmX();bmSoBack()">Batal</button><button id="bmsoo" onclick="bmSoOk()">💾 Simpan</button></div></div>`}
+async function bmSoOk(){const Z=BM.so;if(!Z||!/^\d{4}-\d{2}-\d{2}$/.test(Z.n||''))return alert('Tanggal tidak valid.');if(Z.n>hari())return alert('Tanggal tidak boleh di masa depan.');if(Z.n===Z.tgl&&(Z.nj||'')===(Z.jam||''))return bmX();
+ if(lockChk(Z.tgl)||lockChk(Z.n))return;const bt=$('#bmsoo');if(bt){bt.disabled=true;bt.textContent='Menyimpan...'}
+ if(await bmStokAdm('soTgl',{so:Z.so,tgl:Z.tgl,ntgl:Z.n,njam:Z.nj||''})){bmX();toastOk('Tanggal / jam opname diubah');bmRender();BM.soK=(Z.so.startsWith('T:')&&Z.nj?'T:'+Z.nj:Z.so)+'|'+Z.n;await bmPLoad();bmSoBack()}else if(bt){bt.disabled=false;bt.textContent='💾 Simpan'}}
+function bmSFd(){const S=BM.sf,e=$('#bmsfdh');if(e)e.style.display=S.tgl&&S.tgl<hari()?'block':'none'}
+function bmStAtL(id,tg){const lg=J('BLG',{}),us=J('BUS',{});let t=0;for(const d in lg)if(d>tg)lg[d].forEach(e=>{if(String(e.id)===String(id))t+=+e.q||0});for(const d in us)if(d>tg)t-=+(us[d][id]||0);return Math.round(t*1000)/1000}
 async function bmSFok(){const S=BM.sf,list=[];
+ if(S.j==='opname'&&!/^\d{4}-\d{2}-\d{2}$/.test(S.tgl||'')){alert('Tanggal opname wajib diisi.');const z=$('#bmsfd');if(z)z.focus();return}
+ if(S.j==='opname'&&S.tgl>hari())return alert('Tanggal opname tidak boleh di masa depan.');
+ if(S.j==='opname'&&!/^\d{2}:\d{2}$/.test(S.jam||'')){alert('Jam opname wajib diisi.');const z=document.querySelector('#bmsfj select');if(z)z.focus();return}
  S.rows.forEach(r=>{const b=bmB(r.id);if(!b||r.q===''||r.q==null||!isFinite(+r.q))return;const f=bomF_(b,r.u),q=(+r.q)*f;if(S.j!=='opname'&&!(q>0))return;
-  const m={id:b.id,j:S.j,q:Math.round(q*1000)/1000};if(S.j==='beli'&&+r.h>0){m.harga=+r.h;m.hu=r.u||b.d;m.tot=(+r.q)*(+r.h)}
+  const m={id:b.id,j:S.j,q:Math.round(q*1000)/1000};if(S.j==='opname')m.jam=S.jam;if(S.j==='opname'&&S.tgl&&/^\d{4}-\d{2}-\d{2}$/.test(S.tgl)&&S.tgl!==hari()){if(S.tgl>hari())return;m.tgl=S.tgl}if(S.j==='beli'&&+r.h>0){m.harga=+r.h;m.hu=r.u||b.d;m.tot=(+r.q)*(+r.h)}
   const kt=[S.j==='buang'&&S.jn==='k'?'Makan karyawan':'',r.ket,S.ket].filter(Boolean).join(' · ');if(kt)m.ket=kt;list.push(m)});
  if(!list.length)return alert('Belum ada baris yang terisi.');
+ if(S.j==='opname'&&S.tgl&&S.tgl<hari()){if(lockChk(S.tgl))return;if(!confirm('Opname MUNDUR tanggal '+tglF(S.tgl)+' untuk '+list.length+' bahan.\n\nStok sistem dihitung pada akhir tanggal itu; selisih fisik vs sistem menggeser stok saat ini. Lanjutkan?'))return}
  const bt=$('#bmsfo');if(bt){bt.disabled=true;bt.textContent='Menyimpan...'}
- if(await bmStok(list)){bmX();if(bmSFin())BM.sf=null;const pb=S.j==='beli'?(BM.lastPb||[]):[];bmRender();if(['beli','stok','buang'].includes(BM.sec))await bmPLoad();if(pb.length){if(confirm('Pembelian tersimpan.\nNo. pembelian: '+pb.join(', ')+'\n\nCetak bukti pembelian sekarang?'))pb.forEach(bmPrintPb)}else toastOk('Stok tersimpan')}else if(bt){bt.disabled=false;bt.textContent='💾 Simpan'}}
+ if(await bmStok(list)){bmX();if(bmSFin())BM.sf=null;const pb=S.j==='beli'?(BM.lastPb||[]):[];bmRender();if(['beli','stok','buang'].includes(BM.sec))await bmPLoad();if(pb.length){if(confirm('Pembelian tersimpan.\nNo. pembelian: '+pb.join(', ')+'\n\nCetak bukti pembelian sekarang?'))pb.forEach(bmPrintPb)}else toastOk(S.j==='opname'&&(BM.lastSo||[]).length?'Opname tersimpan · No. '+BM.lastSo.join(', '):'Stok tersimpan')}else if(bt){bt.disabled=false;bt.textContent='💾 Simpan'}}
 
 
 /* --- Riwayat perubahan harga --- */
@@ -7595,38 +7632,43 @@ function bmHHXls(){const L=bmHHRows();if(!L.length)return alert('Tidak ada data 
 
 /* --- Edit / hapus riwayat (Admin (pemilik)) --- */
 async function bmStokAdm(act,pl){
+ if(bmLocal()&&act==='soTgl'){const lg=J('BLG',{}),st=J('BST',{}),a=lg[pl.tgl]||[],isO=e=>e.j==='opname'&&(pl.so.startsWith('T:')?(!e.so&&String(e.t||'')===pl.so.slice(2)):e.so===pl.so),mv=a.filter(isO);if(!mv.length){alert('Dokumen tidak ditemukan.');return false}
+  const nj=/^\d{2}:\d{2}$/.test(pl.njam||'')?pl.njam:'';if(pl.ntgl===pl.tgl){if(!nj)return true;mv.forEach(e=>{e.t=nj;e.ed=curId()});localStorage.BLG=JSON.stringify(lg);return true}
+  lg[pl.tgl]=a.filter(e=>!isO(e));mv.forEach(e=>{e.ed=curId();if(nj)e.t=nj;if(e.aw)return;const cur0=st[e.id]||0,old=e.q||0,lt=bmStAtL(e.id,pl.ntgl)-(pl.tgl>pl.ntgl?old:0);e.sis=Math.round((cur0-old-lt)*1000)/1000;e.mu=1;const nd=Math.round(((e.fis||0)-e.sis)*1000)/1000;e.q=nd;st[e.id]=Math.round((cur0+nd-old)*1000)/1000});
+  lg[pl.ntgl]=(lg[pl.ntgl]||[]).concat(mv);localStorage.BLG=JSON.stringify(lg);localStorage.BST=JSON.stringify(st);BM.st=st;return true}
  if(bmLocal()){const lg=J('BLG',{}),st=J('BST',{}),a=lg[pl.tgl]||[],e=a[pl.i],c=pl.chk;
   if(!e||e.id!==c.id||e.j!==c.j||String(e.t||'')!==String(c.t||'')||Math.abs((e.q||0)-(c.q||0))>0.0005){alert('Data sudah berubah. Muat ulang riwayat lalu coba lagi.');return false}
-  let diff=0;if(act==='stokDel'){diff=-(e.q||0);a.splice(pl.i,1)}else{const f=pl.f,old=e.q||0;let nd=old;
+  let diff=0,newTg=null;if(act==='stokDel'){diff=-(e.q||0);a.splice(pl.i,1)}else{const f=pl.f,old=e.q||0;let nd=old;
    if(e.j==='beli'||e.j==='buang'){const nq=Math.abs(+f.q);if(!(nq>0)){alert('Jumlah tidak valid');return false}nd=e.j==='beli'?nq:-nq}
-   else if(e.j==='opname'){const fis=+f.fis;if(!(fis>=0)){alert('Jumlah tidak valid');return false}nd=Math.round((fis-(e.sis||0))*1000)/1000;e.fis=fis}else nd=+f.q;
+   else if(e.j==='opname'){const fis=+f.fis;if(!(fis>=0)){alert('Jumlah tidak valid');return false}const nt=/^\d{4}-\d{2}-\d{2}$/.test(f.tgl||'')?f.tgl:pl.tgl;if(nt!==pl.tgl){if(nt>hari()){alert('Tanggal tidak valid');return false}const old0=e.q||0,lt=bmStAtL(e.id,nt)-(pl.tgl>nt?old0:0);e.sis=Math.round(((st[e.id]||0)-old0-lt)*1000)/1000;e.mu=1;newTg=nt}nd=Math.round((fis-(e.sis||0))*1000)/1000;e.fis=fis}else nd=+f.q;
    nd=Math.round(nd*1000)/1000;diff=Math.round((nd-old)*1000)/1000;e.q=nd;
    if(e.j==='beli'){if(+f.harga>0){e.h=+f.harga;e.hu=f.hu||e.hu||e.d;e.tot=Math.round(+f.tot||0)}else{delete e.h;delete e.hu;delete e.tot}}
-   if(f.ket!=null){if(f.ket)e.ket=f.ket;else delete e.ket}e.ed=curId()}
+   if(f.ket!=null){if(f.ket)e.ket=f.ket;else delete e.ket}if(e.j==='opname'&&/^\d{2}:\d{2}$/.test(f.jam||''))e.t=f.jam;e.ed=curId()}
   if(e.j==='beli'&&e.bk){let by0=J('BY',[]);if(act==='stokDel')by0=by0.filter(x=>x.id!==e.bk);else by0=by0.map(x=>{if(x.id!==e.bk)return x;const y={...x,nom:Math.round(e.tot||0)};if(y.bhn){y.bhn={...y.bhn,h:e.h||0,u:e.hu||y.bhn.u};if(e.h>0)y.bhn.q=Math.round((e.tot||0)/e.h*1000)/1000}return y});localStorage.BY=JSON.stringify(by0)}
-  if(diff)st[e.id]=Math.round(((st[e.id]||0)+diff)*1000)/1000;lg[pl.tgl]=a;localStorage.BLG=JSON.stringify(lg);localStorage.BST=JSON.stringify(st);BM.st=st;return true}
+  if(diff)st[e.id]=Math.round(((st[e.id]||0)+diff)*1000)/1000;if(newTg){a.splice(pl.i,1);(lg[newTg]=lg[newTg]||[]).push(e)}lg[pl.tgl]=a;localStorage.BLG=JSON.stringify(lg);localStorage.BST=JSON.stringify(st);BM.st=st;return true}
  const r=await post({action:act,...pl},true);let j=null;try{j=JSON.parse(r)}catch(x){}
  if(!j||j.err){alert('Gagal: '+(j&&j.err?j.err:'pastikan internet aktif dan Worker terbaru sudah di-deploy')+(j&&j.err==='akses'?' (hanya Admin (pemilik))':''));return false}
  await bmLoad();return true}
 const bmChk=e=>({id:e.id,j:e.j,q:e.q,t:e.t||''});
 async function bmPDel(ix){const e=BM.ph.rows[ix];if(!e)return;
  if(!confirm('Hapus catatan ini?\n\n'+e.tgl+' · '+e.n+' · '+({beli:'pembelian',opname:'opname',buang:'terbuang',koreksi:'koreksi'}[e.j])+(e.pb?' · '+e.pb:'')+'\n\nStok bahan akan dikembalikan seperti sebelum catatan ini. (Harga rata-rata tidak dihitung ulang.)'))return;
- if(await bmStokAdm('stokDel',{tgl:e.tgl,i:e.i,chk:bmChk(e)})){toastOk('Catatan dihapus');bmRender();bmPLoad()}}
+ if(await bmStokAdm('stokDel',{tgl:e.tgl,i:e.i,chk:bmChk(e)})){toastOk('Catatan dihapus');bmX();bmRender();await bmPLoad();bmSoBack()}}
 function bmPEdit(ix){const e=BM.ph.rows[ix];if(!e)return;const b=bmB(e.id)||{d:e.d,u:[]},U_=bmUnits(b),j=e.j,
  u0=j==='beli'?(e.hu||b.d):b.d,f0=bomF_(b,u0)||1,qv=j==='opname'?e.fis:Math.abs(e.q),ttl={beli:'pembelian',opname:'stok opname',buang:'terbuang / rusak'}[j]||j;
- BM.pe={ix,u:u0,q:qv/f0,h:e.h||'',ket:e.ket||''};
+ BM.pe={ix,u:u0,q:qv/f0,h:e.h||'',ket:e.ket||'',tgl:e.tgl,jam:/^\d{2}:\d{2}$/.test(e.t||'')?e.t:''};
  mdlEl().innerHTML=`<div class="mbox bmm bmed"><div class="bmmh"><span class="bmmi">${SI[j==='beli'?'beli':j==='buang'?'buang':'stok']}</span><div><h2>Ubah ${ttl}</h2><small>${esc(e.tgl)} ${esc(e.t||'')}${e.pb?' · '+esc(e.pb):''}</small></div><button class="bmcl" onclick="bmX()">✕</button></div>
- <div class="bmmb"><label class="bmf">Bahan<input value="${esc(e.n)}" disabled></label>${j==='opname'?`<p class="bmhint">Stok sistem saat opname: <b>${e.sis==null?'—':bmQty(b,e.sis)}</b></p>`:''}
+ <div class="bmmb"><label class="bmf">Bahan<input value="${esc(e.n)}" disabled></label>${j==='opname'?`<div class="bmg2"><label class="bmf">Tanggal opname<input type="date" max="${hari()}" value="${esc(e.tgl)}" onchange="BM.pe.tgl=this.value"></label><label class="bmf">Jam opname<span>${bmJam('pe',BM.pe.jam)}</span></label></div><p class="bmhint">Stok sistem saat opname: <b>${e.sis==null?'—':bmQty(b,e.sis)}</b>${e.mu?' (dihitung mundur)':''}. Jika tanggal diganti, stok sistem dihitung ulang pada tanggal baru.</p>`:''}
  <div class="bmg2"><label class="bmf">${j==='opname'?'Stok fisik':'Jumlah'}<input type="text" inputmode="decimal" autocomplete="off" value="${bmV(BM.pe.q)}" oninput="bmFmt(this);BM.pe.q=bmPe(this.value)"></label>
  <label class="bmf">Satuan<select onchange="BM.pe.u=this.value">${U_.map(u=>`<option ${u0===u?'selected':''}>${esc(u)}</option>`).join('')}</select></label></div>
  ${j==='beli'?`<label class="bmf">Harga per satuan (kosongkan jika tidak ada)<div class="bmin"><i>Rp</i><input type="text" inputmode="decimal" autocomplete="off" value="${bmV(e.h||'')}" oninput="bmFmt(this);BM.pe.h=bmPe(this.value)"></div></label>`:''}
  <label class="bmf">${j==='buang'?'Alasan':'Catatan'}<input value="${esc(e.ket||'')}" oninput="BM.pe.ket=this.value"></label>
  <p class="bmhint" style="background:#fff8e6;border-color:#f1dc9a;color:#7a5b20">Stok bahan otomatis disesuaikan dengan selisih perubahan. Harga rata-rata bahan tidak dihitung ulang.</p></div>
- <div class="mt bmmf"><button class="g" onclick="bmX()">Batal</button><button id="bmpeo" onclick="bmPEdOk()">💾 Simpan</button></div></div>`}
+ <div class="mt bmmf"><button class="g" onclick="bmX();bmSoBack()">Batal</button><button id="bmpeo" onclick="bmPEdOk()">💾 Simpan</button></div></div>`}
 async function bmPEdOk(){const e=BM.ph.rows[BM.pe.ix],P=BM.pe;if(!e)return;const b=bmB(e.id)||{d:e.d,u:[]},f=bomF_(b,P.u)||1,qd=Math.round((+P.q||0)*f*1000)/1000,j=e.j;
  if(j!=='opname'&&!(qd>0))return alert('Jumlah harus lebih dari 0.');if(j==='opname'&&!(P.q>=0))return alert('Stok fisik tidak valid.');
- const fl=j==='opname'?{fis:qd,ket:P.ket}:j==='beli'?{q:qd,harga:+P.h||0,hu:P.u,tot:(+P.q||0)*(+P.h||0),ket:P.ket}:{q:qd,ket:P.ket},bt=$('#bmpeo');if(bt){bt.disabled=true;bt.textContent='Menyimpan...'}
- if(await bmStokAdm('stokEdit',{tgl:e.tgl,i:e.i,chk:bmChk(e),f:fl})){bmX();toastOk('Catatan diubah');bmRender();bmPLoad()}else if(bt){bt.disabled=false;bt.textContent='💾 Simpan'}}
+ const fl=j==='opname'?{fis:qd,ket:P.ket,tgl:P.tgl,jam:P.jam}:j==='beli'?{q:qd,harga:+P.h||0,hu:P.u,tot:(+P.q||0)*(+P.h||0),ket:P.ket}:{q:qd,ket:P.ket},bt=$('#bmpeo');if(bt){bt.disabled=true;bt.textContent='Menyimpan...'}
+ if(lockChk(e.tgl)||(j==='opname'&&P.tgl&&P.tgl!==e.tgl&&lockChk(P.tgl)))return;
+ if(await bmStokAdm('stokEdit',{tgl:e.tgl,i:e.i,chk:bmChk(e),f:fl})){bmX();toastOk('Catatan diubah');bmRender();await bmPLoad();bmSoBack()}else if(bt){bt.disabled=false;bt.textContent='💾 Simpan'}}
 
 /* --- Cetak pembelian --- */
 function bmDocHtml(title,body,css){return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4;margin:14mm}body{font:13px/1.45 Arial,Helvetica,sans-serif;color:#111;margin:0}h1{font-size:20px;margin:0}h2{font-size:14px;margin:2px 0 0;font-weight:400;color:#444}.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}.no{text-align:right;font-size:12px}.no b{display:block;font-size:17px;letter-spacing:.5px}.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin-bottom:12px}.meta span{color:#555}table{width:100%;border-collapse:collapse}th{background:#eee;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}th,td{border:1px solid #bbb;padding:6px 8px}td.r,th.r{text-align:right}tfoot td{font-weight:700;background:#f6f6f6}.ttd{display:flex;justify-content:space-around;margin-top:46px;text-align:center}.ttd div{width:30%}.ttd i{display:block;border-top:1px solid #111;margin-top:54px;padding-top:3px;font-style:normal}.sep{page-break-after:always}${css||''}</style></head><body>${body}</body></html>`}
@@ -7652,15 +7694,15 @@ const bmPT={beli:{t:'🧾 Riwayat pembelian',c:['Tanggal','Bahan','Jumlah','Harg
 function bmPShell(j){const P=BM.ph;if(P.j!==j){P.j=j;P.rows=null;P.err='';P.sort='tgl';P.dir=-1}const T=bmPT[j];
  return `<div class="bmph"><div class="rowa" style="margin:14px 0 2px;flex-wrap:wrap"><b>${T.t}</b><span style="flex:1"></span><button class="g bmxs" onclick="bmPList()">🖨 Cetak</button><button class="g bmxs" onclick="bmPXls()">${bmXI}Export</button>${j==='beli'?`<label class="bmup bmxs">${bmXI}Import<input type="file" accept=".xlsx,.csv,.txt" hidden onchange="bmPImp(this)"></label>`:''}</div>
  ${dfBar({d:'bmpd',s:'bmps',vd:P.d1,vs:P.d2,fd:'bmPDate()',fs:'bmPDate()',set:'bmPSet'})}
- <div class="rowa bmbar"><input id="bmpq" placeholder="Cari bahan, nomor pembelian, atau catatan…" value="${esc(P.q)}" oninput="BM.ph.q=this.value;bmPR()"></div><div id="bmph">${bmPTable()}</div></div>`}
+ <div class="rowa bmbar"><input id="bmpq" placeholder="Cari bahan, nomor pembelian / opname, atau catatan…" value="${esc(P.q)}" oninput="BM.ph.q=this.value;bmPR()"></div><div id="bmph">${bmPTable()}</div></div>`}
 function bmPPrice(e){const b=bmB(e.id);return b?bmPd(b):0}
 function bmPVal(e){const j=BM.ph.j;return j==='beli'?(e.tot||0):j==='opname'?(e.aw?0:e.q*bmPPrice(e)):Math.abs(e.q)*bmPPrice(e)}
-function bmPRows(){const P=BM.ph,q=P.q.trim().toLowerCase();let L=(P.rows||[]).filter(e=>!q||String(e.n).toLowerCase().includes(q)||String(e.ket||'').toLowerCase().includes(q)||String(e.pb||'').toLowerCase().includes(q)||bmNoQ(q,(bmB(e.id)||{}).no));
+function bmPRows(){const P=BM.ph,q=P.q.trim().toLowerCase();let L=(P.rows||[]).filter(e=>!q||String(e.n).toLowerCase().includes(q)||String(e.ket||'').toLowerCase().includes(q)||String(e.pb||'').toLowerCase().includes(q)||String(e.so||'').toLowerCase().includes(q)||bmNoQ(q,(bmB(e.id)||{}).no));
  const k=P.sort,d=P.dir,cmp={tgl:(a,b)=>(a.tgl+a.t).localeCompare(b.tgl+b.t),bahan:(a,b)=>String(a.n).localeCompare(b.n),jml:(a,b)=>a.q-b.q,total:(a,b)=>bmPVal(a)-bmPVal(b)}[k]||(()=>0);
  return L.slice().sort((a,b)=>cmp(a,b)*d||(b.tgl+b.t).localeCompare(a.tgl+a.t))}
 function bmPCells(e){const j=BM.ph.j,b=bmB(e.id),bb=b||{d:e.d,u:[]},v=bmPVal(e),dt=e.tgl.slice(8)+'/'+e.tgl.slice(5,7)+'/'+e.tgl.slice(2,4);
  const ix=BM.ph.rows.indexOf(e),adm_=can('S')?(!e.aw?`<span class="bmea"><button class="g bmprb" title="Ubah" onclick="bmPEdit(${ix})">✎</button><button class="r bmprb" title="Hapus" onclick="bmPDel(${ix})">🗑</button></span>`:`<span class="bmea"><button class="r bmprb" title="Hapus" onclick="bmPDel(${ix})">🗑</button></span>`):'';
- const c0=`${esc(dt)} <small>${esc(e.t||'')}</small>${e.ed?' <small title="Pernah diubah">✎ diubah</small>':''}${j==='beli'&&e.pb?`<br><small class="bmpb">${esc(e.pb)}</small> <button class="g bmprb" title="Cetak bukti ${esc(e.pb)}" onclick="bmPrintPb('${esc(e.pb)}')">🖨</button>`:''}`,c1=`${b&&b.no?`<i class="bmno2">${bhNo(b.no)}</i>`:''}<b>${esc(e.n)}</b>${j==='beli'&&e.ket?` <small>${esc(e.ket)}</small>`:''}`;
+ const c0=`${esc(dt)} <small>${esc(e.t||'')}</small>${e.ed?' <small title="Pernah diubah">✎ diubah</small>':''}${j==='opname'&&e.so?`<br><small class="bmpb">${esc(e.so)}</small>`:''}${j==='beli'&&e.pb?`<br><small class="bmpb">${esc(e.pb)}</small> <button class="g bmprb" title="Cetak bukti ${esc(e.pb)}" onclick="bmPrintPb('${esc(e.pb)}')">🖨</button>`:''}`,c1=`${b&&b.no?`<i class="bmno2">${bhNo(b.no)}</i>`:''}<b>${esc(e.n)}</b>${j==='beli'&&e.ket?` <small>${esc(e.ket)}</small>`:''}`;
  const AK=can('S')?[adm_]:[];
  if(j==='beli')return [c0,c1,bmQty(bb,e.q),e.h?rp(e.h)+' / '+esc(e.hu||e.d||''):'—',e.tot?rp(e.tot):'—'].concat(AK);
  if(j==='opname')return [c0,c1,e.aw?'<i class="bmno">stok awal</i> '+bmQty(bb,e.fis):bmN(e.sis,1)+' → '+bmQty(bb,e.fis),e.aw?'—':`<span class="${e.q<0?'bad':e.q>0?'ok':''}">${e.q>0?'+':''}${bmN(e.q,1)} ${esc(e.d||'')}</span>`,e.aw?'—':`<span class="${v<0?'bad':''}">${rp(Math.round(v))}</span>`].concat(AK);
@@ -7668,6 +7710,7 @@ function bmPCells(e){const j=BM.ph.j,b=bmB(e.id),bb=b||{d:e.d,u:[]},v=bmPVal(e),
 function bmPTable(){const P=BM.ph,j=P.j;if(P.err)return `<p class="leg">Gagal memuat: ${esc(P.err)}. Pastikan Worker terbaru sudah di-deploy.</p>`;if(P.rows===null)return '<p class="leg">Memuat…</p>';
  const L=bmPRows(),tot=L.reduce((a,e)=>a+bmPVal(e),0),C=bmPT[j].c,th=(k,t)=>`<span class="bmsh" onclick="bmPSort('${k}')">${t}${P.sort===k?(P.dir>0?' ▲':' ▼'):''}</span>`;
  if(!L.length)return '<p class="leg" style="padding:8px 0">Tidak ada catatan pada periode / pencarian ini.</p>';
+ if(j==='opname')return bmSoList(L,tot);
  const lbl={beli:'total belanja',opname:'total nilai selisih',buang:'total nilai terbuang'}[j];
  return `<div class="leg" style="padding:2px 0">${L.length} catatan · ${lbl} <b>${rp(Math.round(tot))}</b> · klik judul kolom untuk mengurutkan</div><div class="bmt"><div class="bmr bmh bmpl${can('S')?' bmpa':''}"><span>${th('tgl',C[0])}</span><span>${th('bahan',C[1])}</span><span>${j==='opname'?C[2]:th('jml',C[2])}</span><span>${C[3]}</span><span>${th('total',C[4])}</span>${can('S')?'<span class="bmac">Aksi</span>':''}</div>${L.map(e=>`<div class="bmr bmpl${can('S')?' bmpa':''}">${bmPCells(e).map(x=>`<span>${x}</span>`).join('')}</div>`).join('')}</div>`}
 function bmPR(){const e=$('#bmph');if(e)e.innerHTML=bmPTable()}
@@ -7681,11 +7724,11 @@ async function bmPLoad(){const P=BM.ph,jj=P.j;P.rows=null;P.err='';bmPR();let ro
 function bmPXls(){const L=bmPRows(),j=BM.ph.j;if(!L.length)return alert('Tidak ada catatan untuk diekspor pada filter ini.');
  const nm={beli:'Pembelian',opname:'Opname',buang:'Terbuang'}[j],s=SB(nm,[12,8,8,30,14,10,14,14,14,26,12,18]);
  if(j==='beli')s.a(['Tanggal','Jam','No','Bahan','Jumlah','Satuan','Harga per satuan','Satuan harga','Total','Catatan','Oleh','No. pembelian'],'h');
- else if(j==='opname')s.a(['Tanggal','Jam','No','Bahan','Satuan','Stok sistem','Stok fisik','Selisih','Nilai selisih','Catatan','Oleh'],'h');
+ else if(j==='opname')s.a(['Tanggal','Jam','No','Bahan','Satuan','Stok sistem','Stok fisik','Selisih','Nilai selisih','Catatan','Oleh','No. opname'],'h');
  else s.a(['Tanggal','Jam','No','Bahan','Jumlah','Satuan','Nilai','Alasan','Oleh'],'h');
  L.forEach(e=>{const b=bmB(e.id),no=b&&b.no||'';
   if(j==='beli')s.a([e.tgl,e.t||'',no,e.n,e.q,e.d||'',e.h||'',e.hu||'',e.tot||'',e.ket||'',e.by||'',e.pb||'']);
-  else if(j==='opname')s.a([e.tgl,e.t||'',no,e.n,e.d||'',e.sis==null?'':e.sis,e.fis==null?'':e.fis,e.aw?'':e.q,e.aw?'':Math.round(bmPVal(e)),e.aw?'stok awal':(e.ket||''),e.by||'']);
+  else if(j==='opname')s.a([e.tgl,e.t||'',no,e.n,e.d||'',e.sis==null?'':e.sis,e.fis==null?'':e.fis,e.aw?'':e.q,e.aw?'':Math.round(bmPVal(e)),e.aw?'stok awal':(e.ket||''),e.by||'',e.so||'']);
   else s.a([e.tgl,e.t||'',no,e.n,Math.abs(e.q),e.d||'',Math.round(bmPVal(e)),e.ket||'',e.by||''])});
  dlXlsx(nm+' '+(BM.ph.d1||'awal')+'_'+(BM.ph.d2||'sekarang'),[s])}
 async function bmPImp(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
@@ -7756,15 +7799,15 @@ async function bmKcLoad(){const K=BM.kc,a=$('#bmkd'),b=$('#bmks');if(a)K.d1=a.va
  bmRender()}
 function bmKcBuild(log,use,st){const R=[],r3=x=>Math.round(x*1000)/1000;let sq=0;
  (log||[]).forEach(e=>{const b=bmB(e.id);if(!b||b.t==='o')return;const j=e.j==='opname'?(e.aw?'awal':'opname'):(e.j==='beli'||e.j==='buang')?e.j:'koreksi',q=Number(e.q)||0;
-  R.push({id:b.id,tgl:e.tgl,jam:e.t||'00:00',j,dl:q,ket:[e.ket,e.pb?'No. '+e.pb:'',(j==='opname'&&e.sis!=null&&e.fis!=null)?'sistem '+kcF(e.sis)+' → fisik '+kcF(e.fis):''].filter(Boolean).join(' · '),by:e.by||'',val:(j==='beli'&&Number(e.tot)>0)?Number(e.tot):null,sq:sq++,pb:e.pb||'',h:e.h,hu:e.hu,tot:e.tot,sis:e.sis,fis:e.fis,kr:e.ket||''})});
- for(const t in use)for(const id in use[t]){const b=bmB(id);if(!b||b.t==='o')continue;const q=Number(use[t][id])||0;if(!q)continue;R.push({id,tgl:t,jam:'24:00',j:'pakai',dl:-q,ket:'Pemakaian penjualan (rekap harian)',by:'',val:null,sq:sq++})}
+  R.push({id:b.id,tgl:e.tgl,jam:e.t||'00:00',sj:(j==='opname'&&e.mu)?'24:01':(e.t||'00:00'),j,dl:q,ket:[e.ket,e.pb?'No. '+e.pb:'',(j==='opname'&&e.sis!=null&&e.fis!=null)?'sistem '+kcF(e.sis)+' → fisik '+kcF(e.fis):''].filter(Boolean).join(' · '),by:e.by||'',val:(j==='beli'&&Number(e.tot)>0)?Number(e.tot):null,sq:sq++,pb:e.pb||'',h:e.h,hu:e.hu,tot:e.tot,sis:e.sis,fis:e.fis,kr:e.ket||''})});
+ for(const t in use)for(const id in use[t]){const b=bmB(id);if(!b||b.t==='o')continue;const q=Number(use[t][id])||0;if(!q)continue;R.push({id,tgl:t,jam:'24:00',sj:'24:00',j:'pakai',dl:-q,ket:'Pemakaian penjualan (rekap harian)',by:'',val:null,sq:sq++})}
  const by={};R.forEach(r=>(by[r.id]=by[r.id]||[]).push(r));
- for(const id in by){const L=by[id].sort((x,y)=>(x.tgl+x.jam).localeCompare(y.tgl+y.jam)||x.sq-y.sq);let cur=st[id]==null?null:Number(st[id]);for(let i=L.length-1;i>=0;i--){L[i].sa=cur==null?null:r3(cur);if(cur!=null)cur-=L[i].dl}}
+ for(const id in by){const L=by[id].sort((x,y)=>(x.tgl+x.sj).localeCompare(y.tgl+y.sj)||x.sq-y.sq);let cur=st[id]==null?null:Number(st[id]);for(let i=L.length-1;i>=0;i--){L[i].sa=cur==null?null:r3(cur);if(cur!=null)cur-=L[i].dl}}
  return R}
 const kcVal=r=>{if(r.val!=null)return r.val;const b=bmB(r.id);return b?Math.abs(r.dl)*bmPd(b):0};
 function bmKcView(){const K=BM.kc,q=K.q.trim().toLowerCase();
  let L=(K.rows||[]).filter(r=>{const b=bmB(r.id);return b&&(!K.d1||r.tgl>=K.d1)&&(!K.d2||r.tgl<=K.d2)&&K.jn[r.j]&&(!K.b||r.id===K.b)&&(!q||(b.nama+' '+r.ket+' '+r.by+' '+KCJ[r.j][0]).toLowerCase().includes(q))});
- const f={tgl:r=>r.tgl+r.jam,bahan:r=>bmB(r.id).nama.toLowerCase(),jenis:r=>KCJ[r.j][0],masuk:r=>Math.max(0,r.dl),keluar:r=>Math.max(0,-r.dl),saldo:r=>r.sa==null?-1e18:r.sa}[K.k]||(()=>0);
+ const f={tgl:r=>r.tgl+r.sj,bahan:r=>bmB(r.id).nama.toLowerCase(),jenis:r=>KCJ[r.j][0],masuk:r=>Math.max(0,r.dl),keluar:r=>Math.max(0,-r.dl),saldo:r=>r.sa==null?-1e18:r.sa}[K.k]||(()=>0);
  L=L.slice().sort((x,y)=>{const a=f(x),b=f(y),c=typeof a==='string'?a.localeCompare(b):a-b;return (c||(x.tgl+x.jam).localeCompare(y.tgl+y.jam)||x.sq-y.sq)*K.d});
  if(!K.g)return {L,G:null};
  const m={},key={bahan:r=>r.id,tgl:r=>r.tgl,jenis:r=>r.j}[K.g];L.forEach(r=>(m[key(r)]=m[key(r)]||[]).push(r));
